@@ -116,6 +116,7 @@ def loop(job, pause):
 
 def housekeeping():
     service.send_due_reminders()
+    service.send_due_followups()
     if not config.demo():
         backup()
         tidy()

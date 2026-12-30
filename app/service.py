@@ -19,6 +19,7 @@ DAY_AR = ["الاثنين", "الثلاثاء", "الأربعاء", "الخمي�
 def settings(con):
     s = {r["key"]: json.loads(r["value"]) for r in con.execute("SELECT * FROM settings")}
     s["services"] = [dict(r) for r in con.execute("SELECT * FROM services ORDER BY id")]
+    s["staff"] = [{**dict(r), "services": json.loads(r["services"]), "hours": json.loads(r["hours"])} for r in con.execute("SELECT * FROM staff ORDER BY id")]
     return s
 
 
@@ -45,22 +46,38 @@ def sname(s, lang):
 
 
 # ---------- slots ----------
-def free_slots(con, cfg, d, minutes, skip=0):
-    hours = cfg["hours"][d.weekday()]
-    if not hours:
-        return []
+def openings(con, cfg, d, minutes, skip=0, service_id=None, staff_id=None):
+    """Free start times on a day, each with the staff who could take it ([None] when the salon lists no staff)."""
+    hours, day = cfg["hours"][d.weekday()], d.isoformat()
+    off = {r["staff_id"] for r in con.execute("SELECT staff_id FROM timeoff WHERE first<=? AND last>=?", (day, day))}
+    if not hours or None in off:
+        return {}
     base = datetime.combine(d, datetime.min.time())
     at = lambda hm: base + timedelta(hours=int(hm[:2]), minutes=int(hm[3:]))
     t, close, current = at(hours[0]), at(hours[1]), now(cfg)
-    busy = con.execute("SELECT start,end FROM bookings WHERE status='confirmed' AND start<? AND end>? AND id<>?",
+    busy = con.execute("SELECT start,end,staff_id FROM bookings WHERE status='confirmed' AND start<? AND end>? AND id<>?",
                        (stamp(close), stamp(t), skip)).fetchall()
-    out = []
+    team = [p for p in cfg["staff"] if p["id"] not in off and p["hours"][d.weekday()] and (not p["services"] or service_id is None or service_id in p["services"])]
+    load = {p["id"]: sum(r["staff_id"] == p["id"] for r in busy) for p in team}
+    out = {}
     while t + timedelta(minutes=minutes) <= close:
         a, b = stamp(t), stamp(t + timedelta(minutes=minutes))
-        if t > current and sum(r["start"] < b and r["end"] > a for r in busy) < cfg["capacity"]:
-            out.append(t.strftime("%H:%M"))
+        clash = [r["staff_id"] for r in busy if r["start"] < b and r["end"] > a]
+        if t > current:
+            if not cfg["staff"]:
+                if len(clash) < cfg["capacity"]:
+                    out[t.strftime("%H:%M")] = [None]
+            else:
+                free = [p["id"] for p in team if p["id"] not in clash and at(p["hours"][d.weekday()][0]) <= t and t + timedelta(minutes=minutes) <= at(p["hours"][d.weekday()][1])]
+                # Older bookings with nobody named still need someone, so they use up a free person.
+                if len(free) > clash.count(None) and (staff_id is None or staff_id in free):
+                    out[t.strftime("%H:%M")] = [staff_id] if staff_id else sorted(free, key=lambda i: (load[i], i))
         t += timedelta(minutes=STEP)
     return out
+
+
+def free_slots(*args, **kw):
+    return list(openings(*args, **kw))
 
 
 # ---------- replies ----------
@@ -92,6 +109,13 @@ T = {
     "ask_service": ("Which service would you like to book?", "أي خدمة تحب تحجز؟"),
     "ask_date": ("Which day suits you for {service}?", "أي يوم يناسبك لـ{service}؟"),
     "ask_time": ("Free times on {day}: {slots}. Which one works for you?", "الأوقات المتاحة {day}: {slots}. أي وقت يناسبك؟"),
+    "staff_no": ("{staff} doesn't do {service}, so I'll look at the rest of the team.", "{staff} لا تقدم {service}، لذلك سأبحث مع باقي الفريق."),
+    "staff_full": ("{staff} has nothing free on {day}. Choose another day, or say \"anyone\".", "لا يوجد وقت متاح مع {staff} {day}. اختر يوم ثاني أو اكتب \"أي أحد\"."),
+    "moved": ("Your appointment is moved. ✅\n{service}\n{day}, {time}", "تم تغيير موعدك. ✅\n{service}\n{day} الساعة {time}"),
+    "kept": ("No problem, your appointment stays as it is.", "ولا يهمك، موعدك باقي كما هو."),
+    "team_cancelled": ("Your {service} appointment on {day} at {time} has been cancelled. Message us here to choose another time.", "تم إلغاء موعد {service} {day} الساعة {time}. راسلنا هنا لاختيار وقت آخر."),
+    "review": ("Hello {person}, thank you for visiting {name}. We'd be glad to read your honest review: {link}", "مرحباً {person}، شكراً لزيارتك {name}. يسعدنا نقرأ رأيك الصريح: {link}"),
+    "comeback": ("Hello {person}, it's been a while since your last visit to {name}. Reply here if you'd like a new appointment, or STOP to end these messages.", "مرحباً {person}، مر وقت على آخر زيارة لك في {name}. راسلنا هنا إذا حابب تحجز موعد جديد، أو اكتب توقف لإيقاف هذه الرسائل."),
     "ask_name": ("{when} is free. What name should I put the booking under?", "{when} متاح. باسم من أسجل الحجز؟"),
     "taken": ("Sorry, {time} on {day} isn't free. The closest times are {slots}.", "عذراً، الساعة {time} {day} غير متاحة. أقرب الأوقات: {slots}."),
     "full": ("Sorry, there's nothing free on {day}. Which other day works?", "عذراً، لا يوجد وقت متاح {day}. أي يوم ثاني يناسبك؟"),
@@ -114,7 +138,7 @@ T = {
     "stopped": ("No problem, I haven't booked anything. Message me any time.", "ولا يهمك، ما حجزت شيء. راسلنا في أي وقت."),
     "fine": ("No problem. Message me any time.", "ولا يهمك. راسلنا في أي وقت."),
     "thanks": ("You're welcome!", "العفو!"),
-    "optout": ("Done. We won't send you reminders any more. You can still message us here.", "تم. لن نرسل لك تذكيرات بعد الآن. تقدر تراسلنا هنا في أي وقت."),
+    "optout": ("Done. We won't send you reminders or offers any more. You can still message us here.", "تم. لن نرسل لك تذكيرات أو عروض بعد الآن. تقدر تراسلنا هنا في أي وقت."),
     "noted": ("Great, see you on {day} at {time}!", "ممتاز، نشوفك {day} الساعة {time}!"),
     "cant_read": ("I can only read text. I've passed this chat to our team and someone will reply here.", "أقدر أقرأ النصوص فقط. حولت المحادثة للفريق وراح يردون عليك هنا."),
     "reminder": ("Hello {person}, this is a reminder of your {service} appointment at {name} on {day} at {time}. Reply here if you need to change it.",
@@ -158,12 +182,14 @@ class Turn:
         awaiting = d.get("awaiting")
         if u.name and (awaiting == "name" or not self.customer["name"]):
             self.customer["name"] = u.name
-        if u.intent in ("human", "reschedule"):
+        if u.intent == "human":
             return self.hand()
+        if u.intent == "reschedule":
+            return self.reschedule()
         if u.intent == "medical":
             return self.hand("medical")
         if u.intent == "optout":
-            self.customer["remind"], self.draft = 0, {}
+            self.customer["remind"], self.customer["promo"], self.draft = 0, 0, {}
             return self.say("optout")
         if u.intent == "yes" and offer:
             if offer == "team":
@@ -171,6 +197,7 @@ class Turn:
             if offer == "book":
                 return self.book()
             if offer.startswith("cancel:"):
+                d.clear()
                 self.con.execute("UPDATE bookings SET status='cancelled' WHERE id=? AND customer_id=?", (int(offer[7:]), self.customer["id"]))
                 return self.say("cancelled")
         if u.intent == "yes" and not awaiting:
@@ -181,11 +208,12 @@ class Turn:
             return self.say("noted", day=f_day(start, self.lang), time=f_time(start.strftime("%H:%M"), self.lang))
         if u.intent == "no":
             self.draft = {}
-            return self.say("stopped" if awaiting else "fine")
+            return self.say("kept" if d.get("move") else "stopped" if awaiting else "fine")
         if u.intent == "cancel":
-            if awaiting:
+            if awaiting and not d.get("move"):
                 self.draft = {}
                 return self.say("stopped")
+            self.draft = {}
             return self.cancel()
         if u.intent == "price":
             return self.price()
@@ -198,8 +226,8 @@ class Turn:
             return self.with_pending(self.cfg["address"])
         if u.intent == "services":
             return self.with_pending(menu(self.cfg, self.lang)) if awaiting else self.offer("book", menu(self.cfg, self.lang) + "\n" + self.say("find_time"))
-        progress = u.services or u.date or u.time or (u.name and awaiting == "name")
-        if u.intent == "book" or (awaiting and progress) or (d.get("service") and (u.date or u.time)):
+        progress = u.services or u.date or u.time or u.staff or u.anyone or (u.name and awaiting == "name")
+        if u.intent == "book" or (awaiting and progress) or (d.get("service") and (u.date or u.time)) or u.staff:
             return self.book(fresh=True)
         if u.services:
             s = self.service(u.services[0])
@@ -246,15 +274,37 @@ class Turn:
         b = self.upcoming()
         if not b:
             return self.offer("team", self.say("cancel_none"))
+        if self.too_late(b):
+            return self.hand()
         start = datetime.fromisoformat(b["start"])
         return self.offer(f"cancel:{b['id']}", self.say("cancel_ask", service=(b["service_ar"] or b["service_en"]) if self.lang == "ar" else b["service_en"],
                                                         day=f_day(start, self.lang), time=f_time(start.strftime("%H:%M"), self.lang)))
+
+    def too_late(self, b):
+        """Close to the appointment, changes go to a person."""
+        return datetime.fromisoformat(b["start"]) - now(self.cfg) < timedelta(hours=self.cfg.get("notice_hours", 0))
+
+    def reschedule(self):
+        b = self.upcoming()
+        if not b:
+            return self.offer("team", self.say("cancel_none"))
+        s = self.service(b["service_id"]) or next((x for x in self.cfg["services"] if x["name_en"] == b["service_en"]), None)
+        if not s or self.too_late(b):
+            return self.hand()
+        keep = b["staff_id"] if any(p["id"] == b["staff_id"] for p in self.cfg["staff"]) else None
+        self.draft = {"move": b["id"], "service": s["id"], "staff": keep, "keep": True}
+        return self.book(fresh=True)
 
     def book(self, fresh=False):
         u, d = self.u, self.draft
         if fresh:
             d.pop("miss", None)
-            if len(u.services) == 1:
+            if u.staff or u.anyone:
+                d["staff"] = None if u.anyone else u.staff
+                d.pop("keep", None)
+            if d.get("move"):
+                pass                         # moving an appointment never changes the treatment
+            elif len(u.services) == 1:
                 d["service"] = u.services[0]
             elif u.services or (u.intent == "book" and u.extra and not d.get("awaiting")):
                 d.pop("service", None)       # unclear or unknown treatment: ask, never assume
@@ -268,10 +318,14 @@ class Turn:
             d["awaiting"] = "service"
             return self.say("ask_service") + "\n" + menu(self.cfg, self.lang)
         self.customer["interest"] = s["name_en"]
-        label = sname(s, self.lang)
+        label, note = sname(s, self.lang), ""
+        who = next((p for p in self.cfg["staff"] if p["id"] == d.get("staff")), None)
+        if who and who["services"] and s["id"] not in who["services"]:
+            note = self.say("staff_no", staff=pname(who, self.lang), service=label) + "\n"
+            who = d["staff"] = None
         if not d.get("date"):
             d["awaiting"] = "date"
-            return self.say("ask_date", service=label)
+            return note + self.say("ask_date", service=label)
         day, today = date.fromisoformat(d["date"]), now(self.cfg).date()
 
         def another_day(key, **kw):
@@ -284,13 +338,23 @@ class Turn:
         nice = f_day(day, self.lang)
         if not self.cfg["hours"][day.weekday()]:
             return another_day("closed", day=nice)
-        free = free_slots(self.con, self.cfg, day, s["minutes"])
+        old = self.con.execute("SELECT * FROM bookings WHERE id=? AND status='confirmed'", (d["move"],)).fetchone() if d.get("move") else None
+        if d.get("move") and not old:
+            return self.hand()
+        length = minutes_of(old) if old else s["minutes"]
+        find = lambda person: openings(self.con, self.cfg, day, length, old["id"] if old else 0, s["id"], person)
+        found = find(who["id"] if who else None)
+        if who and d.get("keep") and (not found or (d.get("time") and d.get("ampm", True) and d["time"] not in found)):
+            found = find(None)               # they never asked for this person by name, so anyone may take it
+        free = list(found)
         if not free:
-            return another_day("full", day=nice)
+            if who and not d.get("keep"):
+                return note + another_day("staff_full", day=nice, staff=pname(who, self.lang))
+            return note + another_day("full", day=nice)
         if not d.get("time"):
             d["awaiting"] = "time"
             pick = free if len(free) <= 6 else [free[round(i * (len(free) - 1) / 5)] for i in range(6)]
-            return self.say("ask_time", day=nice, slots=self.slots(pick))
+            return note + self.say("ask_time", day=nice, slots=self.slots(pick))
         t = d["time"]
         if not d.get("ampm", True):          # "at 4": take the reading that falls inside opening hours
             later = "%02d%s" % ((int(t[:2]) + 12) % 24, t[2:])
@@ -303,30 +367,50 @@ class Turn:
             near = sorted(sorted(free, key=lambda x: abs(mins(x) - mins(t)))[:3])
             d.pop("time", None)
             d["awaiting"] = "time"
-            return self.say("taken", time=f_time(t, self.lang), day=nice, slots=self.slots(near))
+            return note + self.say("taken", time=f_time(t, self.lang), day=nice, slots=self.slots(near))
 
         if t not in free:
             return taken()
         when = f"{nice}, {f_time(t, self.lang)}" if self.lang == "en" else f"{nice} الساعة {f_time(t, self.lang)}"
-        if not self.customer["name"]:
+        if not old and not self.customer["name"]:
             d["awaiting"] = "name"
             return self.say("ask_name", when=when)
         start = datetime.fromisoformat(f"{day}T{t}:00")
+        person = next((p for p in self.cfg["staff"] if p["id"] == found[t][0]), None)
+        if person:
+            label += f" with {person['name']}" if self.lang == "en" else f" مع {pname(person, 'ar')}"
         try:
-            add_booking(self.con, self.customer["id"], s, start)
+            if old:
+                shift(self.con, old, start, found[t][0])
+                self.draft = {}
+                return note + self.say("moved", service=label, day=nice, time=f_time(t, self.lang))
+            add_booking(self.con, self.customer["id"], s, start, staff_id=found[t][0])
         except sqlite3.IntegrityError:
             return taken()
         self.draft = {}
-        return self.say("booked", service=label, day=nice, time=f_time(t, self.lang), address=self.cfg["address"])
+        return note + self.say("booked", service=label, day=nice, time=f_time(t, self.lang), address=self.cfg["address"])
 
 
-def add_booking(con, customer_id, s, start, made_by="ai"):
+def pname(p, lang):
+    return (p["name_ar"] or p["name"]) if lang == "ar" else p["name"]
+
+
+def minutes_of(b):
+    return int((datetime.fromisoformat(b["end"]) - datetime.fromisoformat(b["start"])).total_seconds() // 60)
+
+
+def shift(con, b, start, staff_id):
+    con.execute("UPDATE bookings SET start=?, end=?, staff_id=?, reminded='' WHERE id=?",
+                (stamp(start), stamp(start + timedelta(minutes=minutes_of(b))), staff_id, b["id"]))
+
+
+def add_booking(con, customer_id, s, start, made_by="ai", staff_id=None):
     at = now(settings(con))
     click = con.execute("SELECT k.id FROM customers c JOIN clicks k ON k.id=c.click_id WHERE c.id=? AND k.at>?",
                         (customer_id, stamp(at - timedelta(days=90)))).fetchone()
-    return con.execute("INSERT INTO bookings(customer_id,service_en,service_ar,price,start,end,created,made_by,click_id) VALUES(?,?,?,?,?,?,?,?,?)",
+    return con.execute("INSERT INTO bookings(customer_id,service_en,service_ar,price,start,end,created,made_by,click_id,staff_id,service_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                        (customer_id, s["name_en"], s["name_ar"], s["price"], stamp(start), stamp(start + timedelta(minutes=s["minutes"])),
-                        stamp(at), made_by, click["id"] if click else None)).lastrowid
+                        stamp(at), made_by, click["id"] if click else None, staff_id, s.get("id"))).lastrowid
 
 
 # ---------- messages ----------
@@ -435,7 +519,7 @@ def answer(chat_id, text, lang, result):
         cfg = settings(con)
         chat = con.execute("SELECT * FROM chats WHERE id=?", (chat_id,)).fetchone()
     # Thinking happens outside the transaction, so the team can take over meanwhile.
-    u = brain.understand(text, cfg["services"], now(cfg).date(), json.loads(chat["draft"]).get("awaiting"))
+    u = brain.understand(text, cfg["services"], now(cfg).date(), json.loads(chat["draft"]).get("awaiting"), cfg["staff"])
     with db.tx() as con:
         chat = con.execute("SELECT * FROM chats WHERE id=?", (chat_id,)).fetchone()
         if not chat or chat["status"] != "ai":
@@ -445,7 +529,7 @@ def answer(chat_id, text, lang, result):
         turn = Turn(con, cfg, chat, cust, lang, u, text)
         reply = turn.run()
         add_message(con, chat_id, "ai", reply, stamp(now(cfg)))
-        con.execute("UPDATE customers SET name=?,interest=?,remind=? WHERE id=?", (cust["name"], cust["interest"], cust["remind"], cust["id"]))
+        con.execute("UPDATE customers SET name=?,interest=?,remind=?,promo=? WHERE id=?", (cust["name"], cust["interest"], cust["remind"], cust["promo"], cust["id"]))
         con.execute("UPDATE chats SET status=?,draft=?,unread=CASE WHEN ?='ai' THEN 0 ELSE unread END,alerted=0 WHERE id=?",
                     (turn.status, json.dumps(turn.draft), turn.status, chat_id))
         if turn.status == "needs":
@@ -491,55 +575,123 @@ def clean_phone(raw, cfg):
     return "+" + digits
 
 
-def book_by_hand(name, phone, service_id, start, remind):
+def book_by_hand(name, phone, service_id, start, remind, promo=False, staff_id=None):
     with db.tx() as con:
         cfg = settings(con)
         s = next((x for x in cfg["services"] if x["id"] == service_id), None)
         if not s:
             raise Refused("Choose a service")
-        if start.strftime("%H:%M") not in free_slots(con, cfg, start.date(), s["minutes"]):
+        found = openings(con, cfg, start.date(), s["minutes"], 0, s["id"], staff_id).get(start.strftime("%H:%M"))
+        if not found:
             raise Refused("This time is no longer free. Choose another one.")
         cid = find_customer(con, clean_phone(phone, cfg), None, "en", stamp(now(cfg)))
-        con.execute("UPDATE customers SET name=?, interest=?, remind=? WHERE id=?", (name.strip(), s["name_en"], int(remind), cid))
-        return add_booking(con, cid, s, start, "team")
+        con.execute("UPDATE customers SET name=?, interest=?, remind=?, promo=max(promo,?) WHERE id=?", (name.strip(), s["name_en"], int(remind), int(promo), cid))
+        return add_booking(con, cid, s, start, "team", found[0])
 
 
-def move_booking(booking_id, start):
+def move_booking(booking_id, start, tell=False, staff_id=None):
+    """Moves an appointment. Returns why the customer could not be told, or an empty text."""
     with db.tx() as con:
         cfg = settings(con)
         b = con.execute("SELECT * FROM bookings WHERE id=? AND status='confirmed'", (booking_id,)).fetchone()
         if not b:
             raise Refused("This appointment no longer exists")
-        length = datetime.fromisoformat(b["end"]) - datetime.fromisoformat(b["start"])
-        if start.strftime("%H:%M") not in free_slots(con, cfg, start.date(), int(length.total_seconds() // 60), booking_id):
+        found = openings(con, cfg, start.date(), minutes_of(b), booking_id, b["service_id"], staff_id).get(start.strftime("%H:%M"))
+        if not found:
             raise Refused("This time is no longer free. Choose another one.")
-        con.execute("UPDATE bookings SET start=?, end=?, reminded='' WHERE id=?", (stamp(start), stamp(start + length), booking_id))
+        shift(con, b, start, b["staff_id"] if b["staff_id"] in found else found[0])
+        return tell_customer(con, cfg, con.execute("SELECT * FROM bookings WHERE id=?", (booking_id,)).fetchone(), "moved") if tell else ""
 
 
-# ---------- reminders ----------
-def remind(con, cfg, b):
-    """Sends one reminder. Returns why not, or None when it went out."""
+def cancel_booking(booking_id, tell=False):
+    with db.tx() as con:
+        cfg = settings(con)
+        b = con.execute("SELECT * FROM bookings WHERE id=? AND status='confirmed'", (booking_id,)).fetchone()
+        if not b:
+            raise Refused("This appointment no longer exists")
+        con.execute("UPDATE bookings SET status='cancelled' WHERE id=?", (booking_id,))
+        return tell_customer(con, cfg, b, "team_cancelled") if tell else ""
+
+
+def words(cfg, c, b=None):
+    lang = c["lang"]
+    out = dict(person=c["name"] or c["wa_name"] or ("عميلنا العزيز" if lang == "ar" else "there"), name=cfg["name"], link=cfg.get("review_link", ""))
+    if b:
+        start = datetime.fromisoformat(b["start"])
+        out |= dict(service=(b["service_ar"] or b["service_en"]) if lang == "ar" else b["service_en"], day=f_day(start, lang), time=f_time(start.strftime("%H:%M"), lang))
+    return out
+
+
+def tell_customer(con, cfg, b, key):
     c = con.execute("SELECT * FROM customers WHERE id=?", (b["customer_id"],)).fetchone()
-    if not c["remind"]:
-        return "This customer did not agree to reminders, or asked us to stop."
+    chat = con.execute("SELECT * FROM chats WHERE customer_id=?", (c["id"],)).fetchone()
+    if not chat:
+        return "They have never written here, so please call them."
+    if not can_write(chat):
+        return "Their last message is more than 24 hours old, so please call them."
+    add_message(con, chat["id"], "ai", T[key][c["lang"] == "ar"].format(**words(cfg, c, b)), stamp(now(cfg)))
+    return ""
+
+
+# ---------- messages we start: reminders, reviews, invitations ----------
+def outreach(con, cfg, c, key, params, b=None):
+    """Sends an approved template and shows it in the chat. Returns why not, or None when it went out."""
     if not config.whatsapp_ready() and not config.demo():
         return "Connect WhatsApp first."
-    at = stamp(now(cfg))
+    at, parts = stamp(now(cfg)), words(cfg, c, b)
     chat = open_chat(con, c["id"], "whatsapp" if config.whatsapp_ready() else "demo", at)
-    lang, start = c["lang"], datetime.fromisoformat(b["start"])
-    parts = dict(person=c["name"] or c["wa_name"] or ("عميلنا العزيز" if lang == "ar" else "there"), service=(b["service_ar"] or b["service_en"]) if lang == "ar" else b["service_en"],
-                 name=cfg["name"], day=f_day(start, lang), time=f_time(start.strftime("%H:%M"), lang))
-    mid = con.execute("INSERT INTO messages(chat_id,sender,text,at) VALUES(?,'ai',?,?)", (chat["id"], T["reminder"][lang == "ar"].format(**parts), at)).lastrowid
+    mid = con.execute("INSERT INTO messages(chat_id,sender,text,at) VALUES(?,'ai',?,?)", (chat["id"], T[key][c["lang"] == "ar"].format(**parts), at)).lastrowid
     con.execute("UPDATE chats SET updated=? WHERE id=?", (at, chat["id"]))
     if chat["channel"] == "whatsapp":
-        queue(con, "template", {"name": cfg["reminder_template"], "lang": lang, "params": [parts[k] for k in ("person", "service", "name", "day", "time")]}, chat["id"], mid)
-    con.execute("UPDATE bookings SET reminded=? WHERE id=?", (at, b["id"]))
+        queue(con, "template", {"name": cfg[key + "_template"], "lang": c["lang"], "params": [parts[k] for k in params]}, chat["id"], mid)
+
+
+def person(con, cid):
+    return con.execute("SELECT * FROM customers WHERE id=?", (cid,)).fetchone()
+
+
+def remind(con, cfg, b):
+    c = person(con, b["customer_id"])
+    if not c["remind"]:
+        return "This customer did not agree to reminders, or asked us to stop."
+    why = outreach(con, cfg, c, "reminder", ("person", "service", "name", "day", "time"), b)
+    if not why:
+        con.execute("UPDATE bookings SET reminded=? WHERE id=?", (stamp(now(cfg)), b["id"]))
+    return why
+
+
+def last_visit(con, cfg, cid):
+    return con.execute("SELECT * FROM bookings WHERE customer_id=? AND status='confirmed' AND outcome<>'noshow' AND end<=? ORDER BY end DESC LIMIT 1", (cid, stamp(now(cfg)))).fetchone()
+
+
+def ask_review(con, cfg, cid):
+    c, b = person(con, cid), last_visit(con, cfg, cid)
+    if not cfg.get("review_link"):
+        return "Add your Google review link in Settings first."
+    if not b:
+        return "This customer has not visited yet."
+    if not c["remind"]:
+        return "This customer did not agree to messages, or asked us to stop."
+    why = outreach(con, cfg, c, "review", ("person", "name", "link"))
+    if not why:
+        con.execute("UPDATE bookings SET review=? WHERE id=?", (stamp(now(cfg)), b["id"]))
+    return why
+
+
+def invite_back(con, cfg, cid):
+    c = person(con, cid)
+    if not c["promo"]:
+        return "This customer has not agreed to offers."
+    why = outreach(con, cfg, c, "comeback", ("person", "name"))
+    if not why:
+        con.execute("UPDATE customers SET comeback=? WHERE id=?", (stamp(now(cfg)), cid))
+    return why
 
 
 def send_due_reminders():
     with db.tx() as con:
         cfg = settings(con)
-        if not cfg or not cfg.get("reminder_on"):
+        if not cfg.get("reminder_on"):
             return 0
         t, ahead, n = now(cfg), timedelta(hours=cfg["reminder_hours"]), 0
         for b in con.execute("SELECT b.* FROM bookings b JOIN customers c ON c.id=b.customer_id WHERE b.status='confirmed' AND b.reminded='' AND c.remind=1 AND b.start>? AND b.start<=?",
@@ -547,4 +699,28 @@ def send_due_reminders():
             if b["created"] > stamp(datetime.fromisoformat(b["start"]) - ahead):
                 continue        # booked after the reminder time: they have only just arranged it
             n += remind(con, cfg, b) is None
+        return n
+
+
+def send_due_followups():
+    """Review requests and invitations, only between 10 am and 8 pm. Everyone who came is asked, not just happy customers."""
+    with db.tx() as con:
+        cfg = settings(con)
+        if not cfg.get("name"):
+            return 0
+        t, n = now(cfg), 0
+        if not 10 <= t.hour < 20:
+            return 0
+        if cfg.get("review_on") and cfg.get("review_link"):
+            for r in con.execute("""SELECT DISTINCT b.customer_id id FROM bookings b JOIN customers c ON c.id=b.customer_id
+                WHERE b.status='confirmed' AND b.outcome<>'noshow' AND c.remind=1 AND b.end<=? AND b.end>?
+                AND NOT EXISTS(SELECT 1 FROM bookings x WHERE x.customer_id=c.id AND x.review>?)""",
+                                 (stamp(t - timedelta(hours=2)), stamp(t - timedelta(hours=48)), stamp(t - timedelta(days=90)))).fetchall():
+                n += ask_review(con, cfg, r["id"]) is None
+        if cfg.get("comeback_on"):
+            sent = con.execute("SELECT count(*) FROM customers WHERE comeback>=?", (t.strftime("%Y-%m-%d"),)).fetchone()[0]
+            for r in con.execute("""SELECT c.id FROM customers c JOIN bookings b ON b.customer_id=c.id AND b.status='confirmed' AND b.outcome<>'noshow'
+                WHERE c.promo=1 GROUP BY c.id HAVING max(b.end)<? AND c.comeback<max(b.end) ORDER BY max(b.end) DESC LIMIT ?""",
+                                 (stamp(t - timedelta(days=cfg["comeback_days"])), max(0, 20 - sent))).fetchall():
+                n += invite_back(con, cfg, r["id"]) is None
         return n

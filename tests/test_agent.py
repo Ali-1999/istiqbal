@@ -15,6 +15,7 @@ def fresh(tmp_path, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr(service, "now", lambda cfg: NOW)
     monkeypatch.setattr(seed, "TALKS", [])
+    monkeypatch.setattr(seed, "STAFF", [])
     seed.reset()
 
 

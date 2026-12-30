@@ -29,6 +29,27 @@ docker compose up -d --build
 
 Approve hone ke baad Settings mein "Send WhatsApp reminders" on karein.
 
+**Review template** (`visit_review`, `en` aur `ar`). Meta isay Marketing category mein bhi daal sakta hai:
+
+> Hello {{1}}, thank you for visiting {{2}}. We'd be glad to read your honest review: {{3}} Thank you!
+
+> مرحباً {{1}}، شكراً لزيارتك {{2}}. يسعدنا نقرأ رأيك الصريح: {{3}} شكراً لك!
+
+**Wapas bulane wala template** (`come_back`, category Marketing, `en` aur `ar`):
+
+> Hello {{1}}, it's been a while since your last visit to {{2}}. Reply here if you'd like a new appointment, or STOP to end these messages.
+
+> مرحباً {{1}}، مر وقت على آخر زيارة لك في {{2}}. راسلنا هنا إذا حابب تحجز موعد جديد، أو اكتب توقف لإيقاف هذه الرسائل.
+
+Yeh sirf unhein jata hai jinhon ne offers ki ijazat di ho, roz zyada se zyada 20. Review har aane wale customer se maanga jata hai, sirf khush customers se maangna Google ke rules ke khilaf hai.
+
+## Staff aur chutti
+Settings > "Who does the work" mein har shakhs, us ki services aur hours daalein. Assistant sirf wohi waqt deta hai jab us service ka koi banda free ho. Koi staff na likhein to "Appointments at the same time" wala number chalta hai.
+Chutti aur Eid jaise closed days Settings > "Days off and closed days" mein.
+
+## Purane install ko update karna
+`git pull && docker compose up -d --build`. Database khud update ho jata hai, data rehta hai.
+
 ## 4. Phone alerts
 Telegram mein @BotFather se bot banayein, token `.env` mein daalein. Bot ko ek message bhejein, phir `https://api.telegram.org/bot<TOKEN>/getUpdates` par `chat.id` dekh kar `TELEGRAM_CHAT_ID` mein daalein.
 Alert mein sirf customer ka naam jata hai, message nahi.

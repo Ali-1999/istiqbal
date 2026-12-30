@@ -110,6 +110,14 @@ code#snip,pre{display:block;background:var(--desk);padding:12px;border-radius:4p
 .door{background:var(--ink)}.door main{display:grid;place-items:center;padding:24px 14px}.door form{width:min(420px,100%);border-top-color:var(--bell)}.door h1{margin-bottom:8px}.door label,dialog label{display:block;margin-bottom:12px}.door .main{width:100%}#err{color:var(--red);margin:4px 0 10px;min-height:1.4em}
 .fields>button{align-self:end;justify-self:start}
 @media(max-width:760px){.acct{font-size:13px}.nums td,.nums th{padding-right:4px;font-size:13px}nav a{min-width:0}.fields .check{align-items:center}}
+textarea{border:1px solid #b6c3d1;background:#fff;border-radius:6px;padding:8px 10px;width:100%;resize:vertical}.pre{white-space:pre-line}
+.quick{background:var(--sheet);padding:8px 18px 0}.quick:empty{display:none}.quick select{width:auto;max-width:100%;min-height:36px;padding:4px 8px;color:var(--soft)}
+.scroll{overflow-x:auto}.heads{display:flex;padding:0 12px 8px 88px}.heads div{padding-left:6px;min-width:0}.heads b{display:block;font-weight:500}.pad i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.ap.no{background:#f6dedb;border-left-color:var(--red)}
+.man{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0}.man:first-child{border-top:0;padding-top:4px}.picks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0;align-items:center}.man summary{cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:3px}.man .rmm{margin-top:8px}
+#cf label{display:block;margin-bottom:10px}#cf label.check{display:flex}#mvf .check{margin-bottom:12px}
+@media(max-width:760px){textarea{font-size:16px}.heads{padding-left:88px}}
+.thead .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:760px){.thead{gap:7px;flex-wrap:nowrap}.thead button{padding:8px 10px}.thead b{font-size:15px}.quick{padding:8px 12px 0}}
 </style></head>
 <body>
 <header class="top">
@@ -124,11 +132,11 @@ code#snip,pre{display:block;background:var(--desk);padding:12px;border-radius:4p
 /* Browser copy of app/brain.py + app/service.py, for the hosted preview only.
    preview/parity.py checks that both give the same answers. */
 (root => {
-const T = {"greet": ["Hello, and welcome to {name}! I can help with prices, opening hours and appointments. What would you like?", "أهلاً وسهلاً في {name}! أقدر أساعدك بالأسعار وأوقات الدوام وحجز المواعيد. كيف أقدر أخدمك؟"], "find_time": ["Would you like me to find you a time?", "تحب أشوف لك موعد متاح؟"], "ask_service": ["Which service would you like to book?", "أي خدمة تحب تحجز؟"], "ask_date": ["Which day suits you for {service}?", "أي يوم يناسبك لـ{service}؟"], "ask_time": ["Free times on {day}: {slots}. Which one works for you?", "الأوقات المتاحة {day}: {slots}. أي وقت يناسبك؟"], "ask_name": ["{when} is free. What name should I put the booking under?", "{when} متاح. باسم من أسجل الحجز؟"], "taken": ["Sorry, {time} on {day} isn't free. The closest times are {slots}.", "عذراً، الساعة {time} {day} غير متاحة. أقرب الأوقات: {slots}."], "full": ["Sorry, there's nothing free on {day}. Which other day works?", "عذراً، لا يوجد وقت متاح {day}. أي يوم ثاني يناسبك؟"], "closed": ["We're closed on {day}. Which other day works?", "نحن مغلقون {day}. أي يوم ثاني يناسبك؟"], "bad_date": ["I can only book from today up to {n} days ahead. Which day works?", "أقدر أحجز من اليوم وحتى {n} يوم قدام. أي يوم يناسبك؟"], "booked": ["You're booked! ✅\n{service}\n{day}, {time}\n{address}\nMessage us here if you need to change it.", "تم الحجز! ✅\n{service}\n{day} الساعة {time}\n{address}\nراسلنا هنا لأي تغيير."], "no_price": ["These are the services and prices I have:\n{menu}\nIf yours isn't here, shall I ask the team?", "هذه الخدمات والأسعار الموجودة عندي:\n{menu}\nإذا خدمتك غير موجودة، تحب أسأل الفريق؟"], "unknown": ["I don't have that information. Shall I ask the team to reply to you?", "ما عندي هذه المعلومة. تحب أطلب من الفريق يرد عليك؟"], "known_only": ["What I have on this is:\n{line}\nI don't have more than that. Shall I ask the team?", "المعلومات الموجودة عندي:\n{line}\nما عندي أكثر من ذلك. تحب أسأل الفريق؟"], "handover": ["Of course. I've passed this chat to our team and someone will reply here.", "أكيد. حولت المحادثة للفريق وراح يردون عليك هنا."], "medical": ["That's one for our team, not me. I've passed them this chat and someone will reply here. If it feels urgent, please contact a doctor or emergency services.", "هذا السؤال يجاوب عليه الفريق وليس أنا. حولت لهم المحادثة وراح يردون عليك هنا. إذا كان الأمر عاجلاً، تواصل مع طبيب أو الطوارئ."], "confused": ["Sorry, I'm not following. I've passed this chat to our team and someone will reply here.", "عذراً، ما فهمت عليك. حولت المحادثة للفريق وراح يردون عليك هنا."], "retry": ["Sorry, I didn't catch that.", "عذراً، ما فهمت."], "cancel_ask": ["Shall I cancel your {service} on {day} at {time}?", "تحب ألغي موعد {service} {day} الساعة {time}؟"], "cancelled": ["Done, your appointment is cancelled.", "تم إلغاء موعدك."], "cancel_none": ["I can't find an upcoming appointment under this number. Shall I ask the team?", "ما لقيت موعد قادم على هذا الرقم. تحب أسأل الفريق؟"], "stopped": ["No problem, I haven't booked anything. Message me any time.", "ولا يهمك، ما حجزت شيء. راسلنا في أي وقت."], "fine": ["No problem. Message me any time.", "ولا يهمك. راسلنا في أي وقت."], "thanks": ["You're welcome!", "العفو!"], "optout": ["Done. We won't send you reminders any more. You can still message us here.", "تم. لن نرسل لك تذكيرات بعد الآن. تقدر تراسلنا هنا في أي وقت."], "noted": ["Great, see you on {day} at {time}!", "ممتاز، نشوفك {day} الساعة {time}!"], "cant_read": ["I can only read text. I've passed this chat to our team and someone will reply here.", "أقدر أقرأ النصوص فقط. حولت المحادثة للفريق وراح يردون عليك هنا."], "reminder": ["Hello {person}, this is a reminder of your {service} appointment at {name} on {day} at {time}. Reply here if you need to change it.", "مرحباً {person}، نذكرك بموعد {service} في {name} يوم {day} الساعة {time}. راسلنا هنا إذا احتجت أي تغيير."], "no_address": ["I don't have the address. Shall I ask the team?", "العنوان غير موجود عندي. تحب أسأل الفريق؟"]}, SEED = {"cfg": {"name": "Noor & Sage Salon", "address": "Shop 4, Palm Court, Al Wasl Road, Dubai", "timezone": "Asia/Dubai", "currency": "AED", "currency_ar": "درهم", "assistant_on": true, "capacity": 2, "country_code": "971", "reminder_on": true, "reminder_hours": 24, "reminder_template": "appointment_reminder", "conversion_name": "WhatsApp booking", "hours": [["10:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"], ["14:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"]]}, "services": [{"id": 1, "name_en": "HydraFacial", "name_ar": "هيدرافيشل", "aliases": "hydra facial,hydra,هيدرا فيشل,هايدرافيشل", "price": 420, "minutes": 60}, {"id": 2, "name_en": "Gel Manicure", "name_ar": "مناكير جل", "aliases": "manicure,gel nails,مناكير,اظافر", "price": 130, "minutes": 45}, {"id": 3, "name_en": "Spa Pedicure", "name_ar": "بديكير سبا", "aliases": "pedicure,بديكير,باديكير", "price": 160, "minutes": 60}, {"id": 4, "name_en": "Balayage", "name_ar": "بالياج", "aliases": "highlights,بلياج", "price": 890, "minutes": 180}, {"id": 5, "name_en": "Blow Dry", "name_ar": "سشوار", "aliases": "blowdry,blow-dry,استشوار", "price": 120, "minutes": 45}, {"id": 6, "name_en": "Event Makeup", "name_ar": "مكياج مناسبات", "aliases": "makeup,make up,ميكب,مكياج", "price": 520, "minutes": 90}], "talks": [[290, "+971500000107", ["Hi", "how much is event makeup?", "yes", "tomorrow", "5pm", "Reem"]], [205, "+971500000106", ["Do you have parking?"]], [160, "+971500000105", ["Hello", "I want to talk to a person please"]], [125, "+971500000104", ["I'd like to book balayage tomorrow at 11am", "Priya"]], [90, "+971500000103", ["Are you open on Friday?", "How much is a pedicure?"]], [48, "+971500000102", ["مرحبا", "كم سعر الهيدرافيشل؟", "ابي احجز بكرة الساعة 4 مساء", "سارة"]], [12, "+971500000101", ["Hi! Can I book a gel manicure tomorrow at 2pm?", "Mariam"]]]}, FILLER = new Set(["a", "about", "afternoon", "also", "am", "an", "and", "any", "appointment", "appointments", "are", "at", "availability", "available", "available?", "be", "book", "booking", "can", "close", "closing", "come", "coming", "cost", "could", "day", "do", "does", "evening", "for", "get", "go", "good", "great", "have", "hello", "hey", "hi", "hours", "how", "i", "i'd", "i'm", "id", "if", "im", "in", "is", "it", "just", "know", "let's", "lets", "like", "made", "make", "me", "morning", "much", "my", "need", "next", "o'clock", "oclock", "of", "ok", "okay", "on", "one", "open", "opening", "or", "perfect", "please", "pm", "possible", "price", "prices", "reserve", "service", "services", "session", "slot", "slots", "so", "some", "sure", "take", "tell", "thank", "thanks", "that", "the", "then", "there", "this", "time", "to", "treatment", "want", "we", "what", "when", "which", "will", "with", "would", "yes", "you", "your", "ابغي", "ابي", "احجز", "اريد", "اسعاركم", "الاسعار", "الحجز", "الساعه", "السعر", "العصر", "المغرب", "الموعد", "الي", "انا", "اوكي", "بدي", "بكم", "تكلف", "تكلفه", "تمام", "جلسه", "حجز", "سعر", "سمحت", "سمحتي", "شكرا", "صباحا", "طيب", "علي", "عن", "عندك", "عندكم", "في", "كم", "لكم", "لو", "لي", "ليله", "متاح", "مرحبا", "مساء", "مع", "ممكن", "من", "موعد", "نعم", "هذا", "هذي", "هل", "هلا", "هو", "هي", "و", "وقت", "يوم"]), PATTERNS = [["optout", "^الغاء الاشتراك$"], ["human", "\\b(human|real person|manager|complain\\w*|refund|receptionist|representative)\\b|\\b(talk|speak|chat|connect)\\b.{0,12}\\b(to|with)\\b.{0,12}\\b(person|someone|somebody|staff|team|agent|you guys)\\b|\\b(a person|call me)\\b|موظف|انسان|شخص|المدير|مديره|شكوي|استرجاع|(اكلم|اتكلم|اتواصل|كلموني)"], ["medical", "\\b(pregnan\\w*|breastfeed\\w*|allerg\\w*|side effects?|reaction|burn(ed|t|ing)?|swollen|swelling|bleed\\w*|infect\\w*|medication|diabet\\w*)\\b|حامل|حساسيه|اعراض جانبيه|حرق|التهاب|تورم|نزيف|ارضع|مرضع|السكري"], ["reschedule", "\\b(reschedul\\w*|(change|move|shift) (my|the) (appointment|booking|time))\\b|(اغير|تغيير|اجل|تاجيل).{0,8}(موعد|الموعد|حجز|الحجز)"], ["cancel", "\\bcancel\\w*\\b|الغي|الغاء|كنسل"], ["price", "\\b(how much|price\\w*|cost\\w*|rates?|charges?)\\b|بكم|سعر|اسعار|تكلف|(^| )كم( |$)"], ["hours", "\\b(open|opening|close|closing|closed|hours|timings?)\\b|دوام|اوقات|ساعات|تفتح|تقفل|تسكر|مفتوح|فاتحين"], ["location", "\\b(where|address|location|directions?)\\b|وين|اين|عنوان|موقع"], ["book", "\\b(book\\w*|appointment|reserve|reservation|schedule|slots?|available|availability|come in)\\b|حجز|احجز|موعد|متاح|متوفر|مواعيد"], ["services", "\\b(services|treatments|menu|what do you (offer|do))\\b|خدمات|الخدمات|علاجات"]], SMALL = [["optout", "(stop|unsubscribe|stop (messages|reminders|messaging me)|ايقاف|توقف|الغاء الاشتراك|اوقفوا الرسائل)"], ["yes", "(yes|yeah|yep|yup|sure|ok|okay|please|yes please|go ahead|نعم|ايوه|ايه|اي|اوكي|اوك|تمام|اكيد|طيب|ياليت)"], ["no", "(no|nope|no thanks|no thank you|not now|لا|لا شكرا|مو الحين)"], ["thanks", "(thanks|thank you|thank you so much|thx|great|perfect|شكرا|مشكور|مشكوره|يعطيك العافيه|شكرا لك)"], ["greeting", "(hi|hello|hey|hi there|good (morning|afternoon|evening)|salam|assalam o alaikum|marhaba|مرحبا|هلا|اهلا|السلام عليكم|سلام|صباح الخير|مساء الخير|هاي)"]], DAYS = {"monday": 0, "mon": 0, "الاثنين": 0, "tuesday": 1, "tue": 1, "الثلاثاء": 1, "wednesday": 2, "wed": 2, "الاربعاء": 2, "thursday": 3, "thu": 3, "الخميس": 3, "friday": 4, "fri": 4, "الجمعه": 4, "saturday": 5, "sat": 5, "السبت": 5, "sunday": 6, "sun": 6, "الاحد": 6}, CLICKS = [["HYDRA2", "Google Ads", "HydraFacial Dubai", "demo-click-0102", 38], ["BALAY2", "Google Ads", "Balayage offer", "demo-click-0104", 21], ["PEDIC2", "Google Ads", "Nails near me", "demo-click-0103", 17], ["MAKEP2", "Instagram", "Event makeup reel", "", 12]], FROM_AD = {"0102": "HYDRA2", "0104": "BALAY2", "0103": "PEDIC2", "0107": "MAKEP2"};
+const T = {"greet": ["Hello, and welcome to {name}! I can help with prices, opening hours and appointments. What would you like?", "أهلاً وسهلاً في {name}! أقدر أساعدك بالأسعار وأوقات الدوام وحجز المواعيد. كيف أقدر أخدمك؟"], "find_time": ["Would you like me to find you a time?", "تحب أشوف لك موعد متاح؟"], "ask_service": ["Which service would you like to book?", "أي خدمة تحب تحجز؟"], "ask_date": ["Which day suits you for {service}?", "أي يوم يناسبك لـ{service}؟"], "ask_time": ["Free times on {day}: {slots}. Which one works for you?", "الأوقات المتاحة {day}: {slots}. أي وقت يناسبك؟"], "staff_no": ["{staff} doesn't do {service}, so I'll look at the rest of the team.", "{staff} لا تقدم {service}، لذلك سأبحث مع باقي الفريق."], "staff_full": ["{staff} has nothing free on {day}. Choose another day, or say \"anyone\".", "لا يوجد وقت متاح مع {staff} {day}. اختر يوم ثاني أو اكتب \"أي أحد\"."], "moved": ["Your appointment is moved. ✅\n{service}\n{day}, {time}", "تم تغيير موعدك. ✅\n{service}\n{day} الساعة {time}"], "kept": ["No problem, your appointment stays as it is.", "ولا يهمك، موعدك باقي كما هو."], "team_cancelled": ["Your {service} appointment on {day} at {time} has been cancelled. Message us here to choose another time.", "تم إلغاء موعد {service} {day} الساعة {time}. راسلنا هنا لاختيار وقت آخر."], "review": ["Hello {person}, thank you for visiting {name}. We'd be glad to read your honest review: {link}", "مرحباً {person}، شكراً لزيارتك {name}. يسعدنا نقرأ رأيك الصريح: {link}"], "comeback": ["Hello {person}, it's been a while since your last visit to {name}. Reply here if you'd like a new appointment, or STOP to end these messages.", "مرحباً {person}، مر وقت على آخر زيارة لك في {name}. راسلنا هنا إذا حابب تحجز موعد جديد، أو اكتب توقف لإيقاف هذه الرسائل."], "ask_name": ["{when} is free. What name should I put the booking under?", "{when} متاح. باسم من أسجل الحجز؟"], "taken": ["Sorry, {time} on {day} isn't free. The closest times are {slots}.", "عذراً، الساعة {time} {day} غير متاحة. أقرب الأوقات: {slots}."], "full": ["Sorry, there's nothing free on {day}. Which other day works?", "عذراً، لا يوجد وقت متاح {day}. أي يوم ثاني يناسبك؟"], "closed": ["We're closed on {day}. Which other day works?", "نحن مغلقون {day}. أي يوم ثاني يناسبك؟"], "bad_date": ["I can only book from today up to {n} days ahead. Which day works?", "أقدر أحجز من اليوم وحتى {n} يوم قدام. أي يوم يناسبك؟"], "booked": ["You're booked! ✅\n{service}\n{day}, {time}\n{address}\nMessage us here if you need to change it.", "تم الحجز! ✅\n{service}\n{day} الساعة {time}\n{address}\nراسلنا هنا لأي تغيير."], "no_price": ["These are the services and prices I have:\n{menu}\nIf yours isn't here, shall I ask the team?", "هذه الخدمات والأسعار الموجودة عندي:\n{menu}\nإذا خدمتك غير موجودة، تحب أسأل الفريق؟"], "unknown": ["I don't have that information. Shall I ask the team to reply to you?", "ما عندي هذه المعلومة. تحب أطلب من الفريق يرد عليك؟"], "known_only": ["What I have on this is:\n{line}\nI don't have more than that. Shall I ask the team?", "المعلومات الموجودة عندي:\n{line}\nما عندي أكثر من ذلك. تحب أسأل الفريق؟"], "handover": ["Of course. I've passed this chat to our team and someone will reply here.", "أكيد. حولت المحادثة للفريق وراح يردون عليك هنا."], "medical": ["That's one for our team, not me. I've passed them this chat and someone will reply here. If it feels urgent, please contact a doctor or emergency services.", "هذا السؤال يجاوب عليه الفريق وليس أنا. حولت لهم المحادثة وراح يردون عليك هنا. إذا كان الأمر عاجلاً، تواصل مع طبيب أو الطوارئ."], "confused": ["Sorry, I'm not following. I've passed this chat to our team and someone will reply here.", "عذراً، ما فهمت عليك. حولت المحادثة للفريق وراح يردون عليك هنا."], "retry": ["Sorry, I didn't catch that.", "عذراً، ما فهمت."], "cancel_ask": ["Shall I cancel your {service} on {day} at {time}?", "تحب ألغي موعد {service} {day} الساعة {time}؟"], "cancelled": ["Done, your appointment is cancelled.", "تم إلغاء موعدك."], "cancel_none": ["I can't find an upcoming appointment under this number. Shall I ask the team?", "ما لقيت موعد قادم على هذا الرقم. تحب أسأل الفريق؟"], "stopped": ["No problem, I haven't booked anything. Message me any time.", "ولا يهمك، ما حجزت شيء. راسلنا في أي وقت."], "fine": ["No problem. Message me any time.", "ولا يهمك. راسلنا في أي وقت."], "thanks": ["You're welcome!", "العفو!"], "optout": ["Done. We won't send you reminders or offers any more. You can still message us here.", "تم. لن نرسل لك تذكيرات أو عروض بعد الآن. تقدر تراسلنا هنا في أي وقت."], "noted": ["Great, see you on {day} at {time}!", "ممتاز، نشوفك {day} الساعة {time}!"], "cant_read": ["I can only read text. I've passed this chat to our team and someone will reply here.", "أقدر أقرأ النصوص فقط. حولت المحادثة للفريق وراح يردون عليك هنا."], "reminder": ["Hello {person}, this is a reminder of your {service} appointment at {name} on {day} at {time}. Reply here if you need to change it.", "مرحباً {person}، نذكرك بموعد {service} في {name} يوم {day} الساعة {time}. راسلنا هنا إذا احتجت أي تغيير."], "no_address": ["I don't have the address. Shall I ask the team?", "العنوان غير موجود عندي. تحب أسأل الفريق؟"]}, SEED = {"cfg": {"name": "Noor & Sage Salon", "address": "Shop 4, Palm Court, Al Wasl Road, Dubai", "timezone": "Asia/Dubai", "currency": "AED", "currency_ar": "درهم", "assistant_on": true, "capacity": 2, "country_code": "971", "reminder_on": true, "reminder_hours": 24, "reminder_template": "appointment_reminder", "notice_hours": 2, "review_on": false, "review_link": "https://g.page/r/example/review", "review_template": "visit_review", "comeback_on": false, "comeback_days": 45, "comeback_template": "come_back", "quick": ["Thank you, we'll check and reply shortly.", "Parking is free behind the building.", "شكراً لك، راح نتأكد ونرد عليك قريباً."], "conversion_name": "WhatsApp booking", "hours": [["10:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"], ["14:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"]]}, "services": [{"id": 1, "name_en": "HydraFacial", "name_ar": "هيدرافيشل", "aliases": "hydra facial,hydra,هيدرا فيشل,هايدرافيشل", "price": 420, "minutes": 60}, {"id": 2, "name_en": "Gel Manicure", "name_ar": "مناكير جل", "aliases": "manicure,gel nails,مناكير,اظافر", "price": 130, "minutes": 45}, {"id": 3, "name_en": "Spa Pedicure", "name_ar": "بديكير سبا", "aliases": "pedicure,بديكير,باديكير", "price": 160, "minutes": 60}, {"id": 4, "name_en": "Balayage", "name_ar": "بالياج", "aliases": "highlights,بلياج", "price": 890, "minutes": 180}, {"id": 5, "name_en": "Blow Dry", "name_ar": "سشوار", "aliases": "blowdry,blow-dry,استشوار", "price": 120, "minutes": 45}, {"id": 6, "name_en": "Event Makeup", "name_ar": "مكياج مناسبات", "aliases": "makeup,make up,ميكب,مكياج", "price": 520, "minutes": 90}], "talks": [[290, "+971500000107", ["Hi", "how much is event makeup?", "yes", "tomorrow", "5pm", "Reem"]], [205, "+971500000106", ["Do you have parking?"]], [160, "+971500000105", ["Hello", "I want to talk to a person please"]], [125, "+971500000104", ["I'd like to book balayage tomorrow at 11am", "Priya"]], [90, "+971500000103", ["Are you open on Friday?", "How much is a pedicure?"]], [48, "+971500000102", ["مرحبا", "كم سعر الهيدرافيشل؟", "ابي احجز بكرة الساعة 4 مساء", "سارة"]], [12, "+971500000101", ["Hi! Can I book a gel manicure tomorrow at 2pm?", "Mariam"]]]}, FILLER = new Set(["a", "about", "afternoon", "also", "am", "an", "and", "any", "appointment", "appointments", "are", "at", "availability", "available", "available?", "be", "book", "booking", "can", "close", "closing", "come", "coming", "cost", "could", "day", "do", "does", "evening", "for", "get", "go", "good", "great", "have", "hello", "hey", "hi", "hours", "how", "i", "i'd", "i'm", "id", "if", "im", "in", "is", "it", "just", "know", "let's", "lets", "like", "made", "make", "me", "morning", "much", "my", "need", "next", "o'clock", "oclock", "of", "ok", "okay", "on", "one", "open", "opening", "or", "perfect", "please", "pm", "possible", "price", "prices", "reserve", "service", "services", "session", "slot", "slots", "so", "some", "sure", "take", "tell", "thank", "thanks", "that", "the", "then", "there", "this", "time", "to", "treatment", "want", "we", "what", "when", "which", "will", "with", "would", "yes", "you", "your", "ابغي", "ابي", "اجل", "احجز", "اريد", "اسعاركم", "اغير", "الاسعار", "الحجز", "الساعه", "السعر", "العصر", "المغرب", "الموعد", "الي", "انا", "انقل", "اوكي", "بدي", "بكم", "تاجيل", "تغيير", "تكلف", "تكلفه", "تمام", "جلسه", "حجز", "حجزي", "سعر", "سمحت", "سمحتي", "شكرا", "صباحا", "طيب", "علي", "عن", "عندك", "عندكم", "في", "كم", "لكم", "لو", "لي", "ليله", "متاح", "مرحبا", "مساء", "مع", "ممكن", "من", "موعد", "موعدي", "نعم", "هذا", "هذي", "هل", "هلا", "هو", "هي", "و", "وقت", "يوم"]), PATTERNS = [["optout", "^الغاء الاشتراك$"], ["human", "\\b(human|real person|manager|complain\\w*|refund|receptionist|representative)\\b|\\b(talk|speak|chat|connect)\\b.{0,12}\\b(to|with)\\b.{0,12}\\b(person|someone|somebody|staff|team|agent|you guys)\\b|\\b(a person|call me)\\b|موظف|انسان|شخص|المدير|مديره|شكوي|استرجاع|(اكلم|اتكلم|اتواصل|كلموني)"], ["medical", "\\b(pregnan\\w*|breastfeed\\w*|allerg\\w*|side effects?|reaction|burn(ed|t|ing)?|swollen|swelling|bleed\\w*|infect\\w*|medication|diabet\\w*)\\b|حامل|حساسيه|اعراض جانبيه|حرق|التهاب|تورم|نزيف|ارضع|مرضع|السكري"], ["reschedule", "\\b(reschedul\\w*|(change|move|shift|postpone|delay) (my|the) (appointment|booking|time|slot))\\b|(اغير|تغيير|غير|اجل|تاجيل|انقل).{0,8}(موعد|الموعد|موعدي|حجز|الحجز|حجزي)"], ["cancel", "\\bcancel\\w*\\b|الغي|الغاء|كنسل"], ["price", "\\b(how much|price\\w*|cost\\w*|rates?|charges?)\\b|بكم|سعر|اسعار|تكلف|(^| )كم( |$)"], ["hours", "\\b(open|opening|close|closing|closed|hours|timings?)\\b|دوام|اوقات|ساعات|تفتح|تقفل|تسكر|مفتوح|فاتحين"], ["location", "\\b(where|address|location|directions?)\\b|وين|اين|عنوان|موقع"], ["book", "\\b(book\\w*|appointment|reserve|reservation|schedule|slots?|available|availability|come in)\\b|حجز|احجز|موعد|متاح|متوفر|مواعيد"], ["services", "\\b(services|treatments|menu|what do you (offer|do))\\b|خدمات|الخدمات|علاجات"]], SMALL = [["optout", "(stop|unsubscribe|stop (messages|reminders|messaging me)|ايقاف|توقف|الغاء الاشتراك|اوقفوا الرسائل)"], ["yes", "(yes|yeah|yep|yup|sure|ok|okay|please|yes please|go ahead|نعم|ايوه|ايه|اي|اوكي|اوك|تمام|اكيد|طيب|ياليت)"], ["no", "(no|nope|no thanks|no thank you|not now|لا|لا شكرا|مو الحين)"], ["thanks", "(thanks|thank you|thank you so much|thx|great|perfect|شكرا|مشكور|مشكوره|يعطيك العافيه|شكرا لك)"], ["greeting", "(hi|hello|hey|hi there|good (morning|afternoon|evening)|salam|assalam o alaikum|marhaba|مرحبا|هلا|اهلا|السلام عليكم|سلام|صباح الخير|مساء الخير|هاي)"]], DAYS = {"monday": 0, "mon": 0, "الاثنين": 0, "tuesday": 1, "tue": 1, "الثلاثاء": 1, "wednesday": 2, "wed": 2, "الاربعاء": 2, "thursday": 3, "thu": 3, "الخميس": 3, "friday": 4, "fri": 4, "الجمعه": 4, "saturday": 5, "sat": 5, "السبت": 5, "sunday": 6, "sun": 6, "الاحد": 6}, CLICKS = [["HYDRA2", "Google Ads", "HydraFacial Dubai", "demo-click-0102", 38], ["BALAY2", "Google Ads", "Balayage offer", "demo-click-0104", 21], ["PEDIC2", "Google Ads", "Nails near me", "demo-click-0103", 17], ["MAKEP2", "Instagram", "Event makeup reel", "", 12]], FROM_AD = {"0102": "HYDRA2", "0104": "BALAY2", "0103": "PEDIC2", "0107": "MAKEP2"}, STAFF = [["Maya", "مايا", [2, 3], [["10:00", "19:00"], ["10:00", "19:00"], ["10:00", "19:00"], ["10:00", "19:00"], ["14:00", "22:00"], ["10:00", "19:00"], null]], ["Dana", "دانا", [1, 6], [["12:00", "22:00"], ["12:00", "22:00"], ["12:00", "22:00"], ["12:00", "22:00"], ["14:00", "22:00"], ["10:00", "22:00"], ["12:00", "22:00"]]], ["Rita", "ريتا", [4, 5, 6, 2], [["10:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"], ["14:00", "22:00"], ["10:00", "22:00"], ["10:00", "22:00"]]]], PAST = [["+971500000101", "", 2, 34, "15:00", "came", 0], ["+971500000201", "Huda", 1, 52, "13:00", "came", 1], ["+971500000201", "Huda", 6, 80, "17:00", "came", 1], ["+971500000202", "Lina", 4, 20, "11:00", "noshow", 0], ["+971500000203", "نورة", 3, 1, "14:30", "came", 1]], ANYONE = "\\b(anyone|any one|anybody|whoever)\\b|اي احد|اي حد|اي وحده|اي شخص", TALK = "\\b(talk|speak|chat)\\b|اكلم|اتكلم|اتواصل";
 const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
 const DAY_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], DAY_AR = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const p2 = n => String(n).padStart(2, "0"), KEY = "istiqbal-demo-2";
+const p2 = n => String(n).padStart(2, "0"), KEY = "istiqbal-demo-3";
 const fail = m => { throw Error(m); };
 let D;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { /* private mode: memory only */ } };
@@ -184,16 +192,25 @@ function findServices(t, services) {
   }
   return [ids, w ? t.replaceAll(w, " ") : t];
 }
-function understand(text, services, today, awaiting) {
-  const t = norm(text), u = { intent: "none", source: "rules", name: null };
+function findStaff(t, staff) {
+  for (const p of staff) for (const n of [norm(p.name), norm(p.name_ar)]) {
+    const m = n && t.match(new RegExp(ascii(n) ? `\\b(?:with|by|see) ${re(n)}\\b` : `(?:مع|عند) ${re(n)}`));
+    if (m) return [p.id, t.replaceAll(m[0], " ")];
+  }
+  return [null, t];
+}
+function understand(text, services, today, awaiting, staff) {
+  const t = norm(text), u = { intent: "none", source: "rules", name: null }; let plain;
+  [u.staff, plain] = findStaff(t, staff); u.anyone = new RegExp(ANYONE).test(plain); plain = plain.replace(new RegExp(ANYONE, "g"), " ");
   const bare = t.replace(/[!.,،؟?\u{1F300}-\u{1FAFF}✅❤\uFE0F]+/gu, " ").trim(); let rest;
-  [u.services, rest] = findServices(t, services);
+  [u.services, rest] = findServices(plain, services);
   [u.date, rest] = parseDate(rest, today);
   [u.time, u.known, rest] = parseTime(rest, awaiting === "time");
-  u.intent = (PATTERNS.find(([, r]) => new RegExp(r).test(t)) || SMALL.find(([, r]) => new RegExp(`^(?:${r})$`).test(bare)) || ["none"])[0];
+  u.intent = (PATTERNS.find(([, r]) => new RegExp(r).test(plain)) || SMALL.find(([, r]) => new RegExp(`^(?:${r})$`).test(bare)) || ["none"])[0];
+  if (u.staff && (u.intent === "none" || u.intent === "book") && new RegExp(TALK).test(plain)) u.intent = "human";
   const m = text.trim().match(/(?:my name is|name's|this is|اسمي|باسم) +([^\d,.!?،؟]{2,40})/i);
   if (m) u.name = m[1].trim();
-  else if (awaiting === "name" && u.intent === "none" && !(u.services.length || u.date || u.time)) {
+  else if (awaiting === "name" && u.intent === "none" && !(u.services.length || u.date || u.time || u.staff || u.anyone)) {
     const n = text.replace(/^[ .!،,]+|[ .!،,]+$/g, "").replace(/^(i'?m|i am|it'?s|انا)\s+/i, "");
     if (n.length >= 2 && n.length <= 40 && !/[\d?؟<>@/]/.test(n) && n.split(/\s+/).length <= 4) u.name = n;
   }
@@ -209,10 +226,19 @@ const sname = (s, l) => l === "ar" ? s.name_ar || s.name_en : s.name_en;
 const line = (s, l) => l === "en" ? `${s.name_en}: ${D.cfg.currency} ${s.price}, ${s.minutes} minutes` : `${sname(s, "ar")}: ${s.price} ${D.cfg.currency_ar}، ${s.minutes} دقيقة`;
 const menu = l => D.services.map(s => "• " + line(s, l)).join("\n");
 const live = () => D.bookings.filter(b => b.status === "confirmed");
-const overlaps = (a, b, skip) => live().filter(x => x.id !== skip && x.start < b && x.end > a).length;
-function freeSlots(d, len, skip) {
-  const h = D.cfg.hours[wd(d)], out = []; if (!h) return out;
-  for (let m = mins(h[0]); m + len <= mins(h[1]); m += 30) { const a = str(ms(d + "T00:00:00") + m * 6e4), b = str(ms(a) + len * 6e4); if (a > now() && overlaps(a, b, skip) < D.cfg.capacity) out.push(hm(m)); }
+const lenOf = b => (ms(b.end) - ms(b.start)) / 6e4, pname = (p, l) => l === "ar" ? p.name_ar || p.name : p.name;
+const offOn = d => D.timeoff.filter(o => o.first <= d && o.last >= d);
+function openings(d, len, skip, sid, staffId) {
+  const h = D.cfg.hours[wd(d)], off = offOn(d).map(o => o.staff_id), out = {}; if (!h || off.includes(null)) return out;
+  const at = x => str(ms(d + "T00:00:00") + x * 6e4), busy = live().filter(b => b.start < at(mins(h[1])) && b.end > at(mins(h[0])) && b.id !== skip);
+  const team = D.staff.filter(p => !off.includes(p.id) && p.hours[wd(d)] && (!p.services.length || !sid || p.services.includes(sid))), load = id => busy.filter(b => b.staff_id === id).length;
+  for (let m = mins(h[0]); m + len <= mins(h[1]); m += 30) {
+    const a = at(m), z = at(m + len), clash = busy.filter(b => b.start < z && b.end > a).map(b => b.staff_id ?? null);
+    if (a <= now()) continue;
+    if (!D.staff.length) { if (clash.length < D.cfg.capacity) out[hm(m)] = [null]; continue; }
+    const free = team.filter(p => !clash.includes(p.id) && mins(p.hours[wd(d)][0]) <= m && m + len <= mins(p.hours[wd(d)][1])).map(p => p.id);
+    if (free.length > clash.filter(x => x === null).length && (!staffId || free.includes(staffId))) out[hm(m)] = staffId ? [staffId] : free.sort((x, y) => load(x) - load(y) || x - y);
+  }
   return out;
 }
 function hoursText(l, d) {
@@ -227,31 +253,48 @@ function turn(chat, cust, l, u, text) {
   const svc = id => D.services.find(s => s.id === id), slots = a => a.map(x => fTime(x, l)).join(l === "en" ? ", " : "، ");
   const hand = (k = "handover") => { status = "needs"; d = {}; return say(k); }, offer = (w, r) => { d.offer = w; return r; };
   const pending = r => r + (d.awaiting ? "\n\n" + book() : "");
+  const tooLate = b => ms(b.start) - ms(now()) < D.cfg.notice_hours * 36e5;
+  function reschedule() {
+    const b = upcoming(); if (!b) return offer("team", say("cancel_none"));
+    const s = svc(b.service_id) || D.services.find(x => x.name_en === b.service_en);
+    if (!s || tooLate(b)) return hand();
+    d = { move: b.id, service: s.id, staff: D.staff.some(p => p.id === b.staff_id) ? b.staff_id : null, keep: true };
+    return book(true);
+  }
   function book(fresh) {
     if (fresh) {
       delete d.miss;
-      if (u.services.length === 1) d.service = u.services[0]; else if (u.services.length || (u.intent === "book" && u.extra && !d.awaiting)) delete d.service;
+      if (u.staff || u.anyone) { d.staff = u.anyone ? null : u.staff; delete d.keep; }
+      if (d.move) { /* moving never changes the treatment */ } else if (u.services.length === 1) d.service = u.services[0]; else if (u.services.length || (u.intent === "book" && u.extra && !d.awaiting)) delete d.service;
       if (u.date) { d.date = u.date; delete d.time; }
       if (u.time) { d.time = u.time; d.ampm = u.known; }
     }
     const s = svc(d.service);
     if (!s) { d.awaiting = "service"; return say("ask_service") + "\n" + menu(l); }
-    cust.interest = s.name_en; const label = sname(s, l);
-    if (!d.date) { d.awaiting = "date"; return say("ask_date", { service: label }); }
+    cust.interest = s.name_en; let label = sname(s, l), note = "", p = D.staff.find(x => x.id === d.staff);
+    if (p && p.services.length && !p.services.includes(s.id)) { note = say("staff_no", { staff: pname(p, l), service: label }) + "\n"; p = null; d.staff = null; }
+    if (!d.date) { d.awaiting = "date"; return note + say("ask_date", { service: label }); }
     const day = d.date, today = now().slice(0, 10), other = (k, v) => { delete d.date; d.awaiting = "date"; return say(k, v); };
     if (day < today || day > addDays(today, 90)) return other("bad_date", { n: 90 });
     const nice = fDay(day, l), h = D.cfg.hours[wd(day)];
     if (!h) return other("closed", { day: nice });
-    const free = freeSlots(day, s.minutes);
-    if (!free.length) return other("full", { day: nice });
-    if (!d.time) { d.awaiting = "time"; const n = free.length - 1, even = x => { const f = Math.floor(x); return x - f === .5 ? f + f % 2 : Math.round(x); }; return say("ask_time", { day: nice, slots: slots(n < 6 ? free : [0, 1, 2, 3, 4, 5].map(i => free[even(i * n / 5)])) }); }
+    const old = d.move && live().find(b => b.id === d.move);
+    if (d.move && !old) return hand();
+    const find = x => openings(day, old ? lenOf(old) : s.minutes, old?.id, s.id, x);
+    let found = find(p?.id);
+    if (p && d.keep && (!Object.keys(found).length || (d.time && d.ampm !== false && !found[d.time]))) found = find();
+    const free = Object.keys(found).sort();
+    if (!free.length) return note + (p && !d.keep ? other("staff_full", { day: nice, staff: pname(p, l) }) : other("full", { day: nice }));
+    if (!d.time) { d.awaiting = "time"; const n = free.length - 1, even = x => { const f = Math.floor(x); return x - f === .5 ? f + f % 2 : Math.round(x); }; return note + say("ask_time", { day: nice, slots: slots(n < 6 ? free : [0, 1, 2, 3, 4, 5].map(i => free[even(i * n / 5)])) }); }
     let t = d.time;
     if (d.ampm === false) { const later = p2((+t.slice(0, 2) + 12) % 24) + t.slice(2), open = x => h[0] <= x && x < h[1]; t = open(t) ? t : open(later) ? later : t; d.time = t; d.ampm = true; }
-    if (!free.includes(t)) { const near = [...free].sort((a, b) => Math.abs(mins(a) - mins(t)) - Math.abs(mins(b) - mins(t))).slice(0, 3).sort(); delete d.time; d.awaiting = "time"; return say("taken", { time: fTime(t, l), day: nice, slots: slots(near) }); }
-    if (!cust.name) { d.awaiting = "name"; return say("ask_name", { when: l === "en" ? `${nice}, ${fTime(t, l)}` : `${nice} الساعة ${fTime(t, l)}` }); }
-    const start = `${day}T${t}:00`;
-    addBooking(cust, s, start, "ai");
-    d = {}; return say("booked", { service: label, day: nice, time: fTime(t, l), address: D.cfg.address });
+    if (!free.includes(t)) { const near = [...free].sort((a, b) => Math.abs(mins(a) - mins(t)) - Math.abs(mins(b) - mins(t))).slice(0, 3).sort(); delete d.time; d.awaiting = "time"; return note + say("taken", { time: fTime(t, l), day: nice, slots: slots(near) }); }
+    if (!old && !cust.name) { d.awaiting = "name"; return say("ask_name", { when: l === "en" ? `${nice}, ${fTime(t, l)}` : `${nice} الساعة ${fTime(t, l)}` }); }
+    const w = D.staff.find(x => x.id === found[t][0]); if (w) label += l === "en" ? ` with ${w.name}` : ` مع ${pname(w, "ar")}`;
+    d = {};
+    if (old) { shift(old, `${day}T${t}:00`, found[t][0]); return note + say("moved", { service: label, day: nice, time: fTime(t, l) }); }
+    addBooking(cust, s, `${day}T${t}:00`, "ai", found[t][0]);
+    return note + say("booked", { service: label, day: nice, time: fTime(t, l), address: D.cfg.address });
   }
   function price() {
     let ids = u.services; if (!ids.length && !u.extra && d.service) ids = [d.service];
@@ -266,24 +309,26 @@ function turn(chat, cust, l, u, text) {
   function cancel() {
     const b = upcoming();
     if (!b) return offer("team", say("cancel_none"));
+    if (tooLate(b)) return hand();
     return offer("cancel:" + b.id, say("cancel_ask", { service: l === "ar" ? b.service_ar || b.service_en : b.service_en, day: fDay(b.start.slice(0, 10), l), time: fTime(b.start.slice(11), l) }));
   }
   function run() {
     const o = d.offer, w = d.awaiting; delete d.offer;
     if (u.name && (w === "name" || !cust.name)) cust.name = u.name;
     const i = u.intent;
-    if (i === "human" || i === "reschedule") return hand();
+    if (i === "human") return hand();
+    if (i === "reschedule") return reschedule();
     if (i === "medical") return hand("medical");
-    if (i === "optout") { cust.remind = false; d = {}; return say("optout"); }
-    if (i === "yes" && o) { if (o === "team") return hand(); if (o === "book") return book(); const b = D.bookings.find(x => x.id === +o.slice(7)); if (b) b.status = "cancelled"; return say("cancelled"); }
+    if (i === "optout") { cust.remind = cust.promo = false; d = {}; return say("optout"); }
+    if (i === "yes" && o) { if (o === "team") return hand(); if (o === "book") return book(); d = {}; const b = D.bookings.find(x => x.id === +o.slice(7)); if (b) b.status = "cancelled"; return say("cancelled"); }
     if (i === "yes" && !w) { const b = upcoming(); return b ? say("noted", { day: fDay(b.start.slice(0, 10), l), time: fTime(b.start.slice(11), l) }) : say("greet"); }
-    if (i === "no") { d = {}; return say(w ? "stopped" : "fine"); }
-    if (i === "cancel") { if (w) { d = {}; return say("stopped"); } return cancel(); }
+    if (i === "no") { const mv = d.move; d = {}; return say(mv ? "kept" : w ? "stopped" : "fine"); }
+    if (i === "cancel") { const stop = w && !d.move; d = {}; return stop ? say("stopped") : cancel(); }
     if (i === "price") return price();
     if (i === "hours") { delete d.miss; return pending(hoursText(l, u.date)); }
     if (i === "location") return D.cfg.address ? pending(D.cfg.address) : offer("team", say("no_address"));
     if (i === "services") return w ? pending(menu(l)) : offer("book", menu(l) + "\n" + say("find_time"));
-    if (i === "book" || (w && (u.services.length || u.date || u.time || (u.name && w === "name"))) || (d.service && (u.date || u.time))) return book(true);
+    if (i === "book" || (w && (u.services.length || u.date || u.time || u.staff || u.anyone || (u.name && w === "name"))) || (d.service && (u.date || u.time)) || u.staff) return book(true);
     if (u.services.length) { const s = svc(u.services[0]); d.service = s.id; cust.interest = s.name_en; return u.extra ? offer("team", say("known_only", { line: line(s, l) })) : offer("book", line(s, l) + ".\n" + say("find_time")); }
     if (i === "thanks") return say("thanks");
     if (i === "greeting") return say("greet");
@@ -295,11 +340,12 @@ function turn(chat, cust, l, u, text) {
   const reply = run(); chat.draft = d; chat.status = status; return reply;
 }
 
-function addBooking(cust, s, start, made_by) {
-  D.bookings.push({ id: ++D.seq, customer_id: cust.id, service_en: s.name_en, service_ar: s.name_ar, price: s.price, start, end: str(ms(start) + s.minutes * 6e4), status: "confirmed", created: now(), made_by, reminded: "", click_id: cust.click_id || null });
+function shift(b, start, staff) { const n = lenOf(b); b.start = start; b.end = str(ms(start) + n * 6e4); b.staff_id = staff; b.reminded = ""; }
+function addBooking(cust, s, start, made_by, staff_id = null) {
+  D.bookings.push({ id: ++D.seq, customer_id: cust.id, service_en: s.name_en, service_ar: s.name_ar, price: s.price, start, end: str(ms(start) + s.minutes * 6e4), status: "confirmed", created: now(), made_by, reminded: "", click_id: cust.click_id || null, staff_id, service_id: s.id, outcome: "", review: "" });
   return D.seq;
 }
-function customer(phone, lang) { let c = D.customers.find(x => x.phone === phone); if (!c) D.customers.push(c = { id: ++D.seq, phone, name: "", lang, interest: "", remind: true, click_id: null }); return c; }
+function customer(phone, lang) { let c = D.customers.find(x => x.phone === phone); if (!c) D.customers.push(c = { id: ++D.seq, phone, name: "", lang, interest: "", remind: true, promo: false, note: "", comeback: "", click_id: null, created: now() }); return c; }
 function openChat(cust) { let c = D.chats.find(x => x.customer_id === cust.id); if (!c) D.chats.push(c = { id: ++D.seq, customer_id: cust.id, status: "ai", unread: 0, draft: {}, updated: now() }); return c; }
 function put(chat, sender, text) { const at = now(); D.messages.push({ id: ++D.seq, chat_id: chat.id, sender, text, at }); chat.updated = at; if (sender === "customer") chat.unread++; if (sender === "team") chat.unread = 0; }
 function receive(phone, text) {
@@ -311,12 +357,16 @@ function receive(phone, text) {
   if (chat.status === "closed") chat.status = "ai";
   if (chat.status === "ai" && !D.cfg.assistant_on) chat.status = "needs";
   if (chat.status !== "ai") return { chat_id: chat.id, reply: null, status: chat.status, understood: null };
-  const u = understand(text, D.services, now().slice(0, 10), chat.draft.awaiting), reply = turn(chat, cust, l, u, text);
+  const u = understand(text, D.services, now().slice(0, 10), chat.draft.awaiting, D.staff), reply = turn(chat, cust, l, u, text);
   put(chat, "ai", reply); if (chat.status === "ai") chat.unread = 0;
   return { chat_id: chat.id, reply, status: chat.status, understood: { intent: u.intent, service: D.services.filter(s => u.services.includes(s.id)).map(s => s.name_en).join(", "), date: u.date, time: u.time, source: "rules" } };
 }
 function reset(talks = SEED.talks) {
-  D = { seq: 1000, cfg: structuredClone(SEED.cfg), services: structuredClone(SEED.services), customers: [], chats: [], messages: [], bookings: [], clicks: [] };
+  D = { seq: 1000, cfg: structuredClone(SEED.cfg), services: structuredClone(SEED.services), customers: [], chats: [], messages: [], bookings: [], clicks: [], timeoff: [], staff: STAFF.map(([name, name_ar, does, hours], i) => ({ id: i + 1, name, name_ar, services: does, hours: structuredClone(hours) })) };
+  if (talks.length) for (const [phone, name, n, ago, t, went, promo] of PAST) {
+    const s = D.services[n - 1], start = `${addDays(now().slice(0, 10), -ago)}T${t}:00`, c = customer(phone, language(name)); c.name = name; c.interest = s.name_en; c.promo = !!promo; c.created = start;
+    addBooking(c, s, start, "team"); const b = D.bookings.at(-1); b.outcome = went; b.created = str(ms(start) - 2 * 864e5);
+  }
   if (talks.length) for (const [code, source, campaign, gclid, n] of CLICKS) for (let i = 0; i < n; i++) D.clicks.push({ id: ++D.seq, code: i ? null : code, source, campaign, gclid: i ? "" : gclid, at: str(ms(now()) - 864e5) });
   for (const [ago, phone, lines] of talks) {
     let r; lines.forEach((x, i) => { const k = !i && FROM_AD[phone.slice(-4)]; r = receive(phone, x + (k ? ` (Ref: ${k})` : "")); });
@@ -325,9 +375,11 @@ function reset(talks = SEED.talks) {
     if (phone.endsWith("0107")) chat.status = "closed";
   }
 }
-const view = c => { const p = D.customers.find(x => x.id === c.customer_id), last = D.messages.findLast(m => m.chat_id === c.id); return { id: c.id, status: c.status, unread: c.unread, updated: c.updated, customer_id: p.id, name: p.name, phone: p.phone, lang: p.lang, last: last?.text }; };
-const bview = b => { const p = D.customers.find(x => x.id === b.customer_id); return { ...b, ...ad(b.click_id), name: p.name, phone: p.phone, chat_id: D.chats.find(c => c.customer_id === p.id)?.id }; };
+const view = c => { const p = D.customers.find(x => x.id === c.customer_id), last = D.messages.findLast(m => m.chat_id === c.id); return { id: c.id, status: c.status, unread: c.unread, updated: c.updated, customer_id: p.id, name: p.name, phone: p.phone, lang: p.lang, note: p.note, last: last?.text }; };
+const bview = b => { const p = D.customers.find(x => x.id === b.customer_id); return { ...b, ...ad(b.click_id), name: p.name, phone: p.phone, staff: D.staff.find(x => x.id === b.staff_id)?.name, chat_id: D.chats.find(c => c.customer_id === p.id)?.id }; };
 const ad = id => { const k = D.clicks.find(x => x.id === id); return k ? { ad_source: k.source, ad_campaign: k.campaign } : {}; };
+const fill = (key, c, b) => T[key][+(c.lang === "ar")].replace(/\{(\w+)\}/g, (_, k) => ({ person: c.name || (c.lang === "ar" ? "عميلنا العزيز" : "there"), name: D.cfg.name, link: D.cfg.review_link, ...(b && { service: c.lang === "ar" ? b.service_ar || b.service_en : b.service_en, day: fDay(b.start.slice(0, 10), c.lang), time: fTime(b.start.slice(11), c.lang) }) })[k]);
+const tell = (b, key) => { const c = D.customers.find(x => x.id === b.customer_id), h = D.chats.find(x => x.customer_id === c.id); if (!h) return "They have never written here, so please call them."; put(h, "ai", fill(key, c, b)); return ""; };
 const by = (k, dir = 1) => (a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : a.id - b.id) * dir;
 
 async function demoApi(path, method, body) {
@@ -341,15 +393,15 @@ async function demoApi(path, method, body) {
     return structuredClone({ ...view(chat), can_write: true, ad: k.ad_source ? { source: k.ad_source, campaign: k.ad_campaign } : null, messages: D.messages.filter(m => m.chat_id === chat.id), bookings: D.bookings.filter(b => b.customer_id === chat.customer_id).sort(by("start", -1)) });
   }
   if (a === "chats") return { now: now(), business: D.cfg.name, assistant_on: D.cfg.assistant_on, currency: D.cfg.currency, chats: D.chats.map(view).sort(by("updated", -1)) };
-  if (a === "customers") { const n = +id, c = D.chats.find(x => x.customer_id === n); D.messages = D.messages.filter(m => m.chat_id !== c?.id); D.bookings = D.bookings.filter(b => b.customer_id !== n); D.chats = D.chats.filter(x => x !== c); D.customers = D.customers.filter(x => x.id !== n); return done(); }
+  if (a === "customers" && method === "DELETE") { const n = +id, c = D.chats.find(x => x.customer_id === n); D.messages = D.messages.filter(m => m.chat_id !== c?.id); D.bookings = D.bookings.filter(b => b.customer_id !== n); D.chats = D.chats.filter(x => x !== c); D.customers = D.customers.filter(x => x.id !== n); return done(); }
   if (a === "try") return done(receive(body.phone, body.text));
   if (a === "me") return { id: 0, name: "Demo", role: "owner", demo: true, try_it: true, csv: false };
   if (a === "services") return structuredClone(D.services);
   if (a === "users") return [];
   if (a === "connections") return { whatsapp: false, telegram: false, ai: false, webhook: "https://your-domain/webhook/whatsapp" };
   if (a === "slots") {
-    const s = new URLSearchParams(q), b = D.bookings.find(x => x.id === +s.get("booking")), v = D.services.find(x => x.id === +s.get("service_id"));
-    return b ? freeSlots(s.get("day"), (ms(b.end) - ms(b.start)) / 6e4, b.id) : v ? freeSlots(s.get("day"), v.minutes) : [];
+    const x = new URLSearchParams(q), b = D.bookings.find(y => y.id === +x.get("booking")), v = D.services.find(y => y.id === +x.get("service_id")), w = +x.get("staff_id") || null;
+    return Object.keys(b ? openings(x.get("day"), lenOf(b), b.id, b.service_id, w) : v ? openings(x.get("day"), v.minutes, 0, v.id, w) : {}).sort();
   }
   if (a === "ads" && id === "csv") {
     const off = new Date(ms(now()) - Date.now() + 3e4).getTime() / 6e4, z = (off < 0 ? "-" : "+") + p2(Math.floor(Math.abs(off) / 60)) + p2(Math.floor(Math.abs(off) % 60));
@@ -364,26 +416,52 @@ async function demoApi(path, method, body) {
     const o = b.filter(y => !y.click_id);
     return { rows: Object.values(g).sort((x, y) => y.value - x.value || y.clicks - x.clicks), other: { bookings: o.length, value: 0 }, script: '<script src="https://your-domain/wa.js" defer><\/script>' };
   }
-  if (a === "bookings" && method === "POST" && act !== "cancel") {
-    const b = D.bookings.find(x => x.id === +id), free = (d, n, skip) => freeSlots(d.slice(0, 10), n, skip).includes(d.slice(11, 16)) || fail("This time is no longer free. Choose another one.");
-    if (act === "move") { const n = (ms(b.end) - ms(b.start)) / 6e4; free(body.start, n, b.id); b.start = body.start + ":00"; b.end = str(ms(b.start) + n * 6e4); b.reminded = ""; return done(); }
-    const l = b && D.customers.find(c => c.id === b.customer_id), L = l && +(l.lang === "ar");
+  if (a === "bookings" && method === "POST") {
+    const b = D.bookings.find(x => x.id === +id), l = b && D.customers.find(c => c.id === b.customer_id);
+    const take = (x, len, skip, sid) => openings(body.start.slice(0, 10), len, skip, sid, body.staff_id)[body.start.slice(11, 16)] || fail("This time is no longer free. Choose another one.");
+    if (act === "move") { const f = take(body, lenOf(b), b.id, b.service_id); shift(b, body.start + ":00", f.includes(b.staff_id) ? b.staff_id : f[0]); return done({ not_told: body.tell ? tell(b, "moved") : "" }); }
+    if (act === "cancel") { b.status = "cancelled"; return done({ not_told: body.tell ? tell(b, "team_cancelled") : "" }); }
+    if (act === "outcome") { b.outcome = body.outcome; return done(); }
     if (act === "remind") {
       if (b.start <= now()) fail("This appointment has passed or was cancelled.");
       if (!l.remind) fail("This customer did not agree to reminders, or asked us to stop.");
-      const v = { person: l.name || (L ? "عميلنا العزيز" : "there"), service: L ? b.service_ar || b.service_en : b.service_en, name: D.cfg.name, day: fDay(b.start.slice(0, 10), l.lang), time: fTime(b.start.slice(11), l.lang) };
-      const c = openChat(l); put(c, "ai", T.reminder[L].replace(/\{(\w+)\}/g, (_, k) => v[k])); b.reminded = now(); return done();
+      put(openChat(l), "ai", fill("reminder", l, b)); b.reminded = now(); return done();
     }
-    const s = D.services.find(x => x.id === body.service_id); free(body.start, s.minutes);
+    const s = D.services.find(x => x.id === body.service_id), f = take(body, s.minutes, 0, s.id);
     let n = body.phone.replace(/\D/g, ""); const cc = D.cfg.country_code;
     if (!body.phone.trim().startsWith("+")) n = n.startsWith("00") ? n.slice(2) : n.startsWith("0") ? cc + n.slice(1) : n.startsWith(cc) ? n : cc + n;
     if (n.length < 8 || n.length > 15) fail("Check the phone number. Write it with the country code, for example +971 50 123 4567.");
-    const c = customer("+" + n, "en"); c.name = body.name; c.interest = s.name_en; c.remind = body.remind;
-    return done({ id: addBooking(c, s, body.start + ":00", "team") });
+    const c = customer("+" + n, "en"); c.name = body.name; c.interest = s.name_en; c.remind = body.remind; c.promo ||= body.promo;
+    return done({ id: addBooking(c, s, body.start + ":00", "team", f[0]) });
   }
-  if (a === "bookings" && id) { const b = D.bookings.find(x => x.id === +id); if (b) b.status = "cancelled"; return done(); }
-  if (a === "bookings") { const day = q.slice(4); return { hours: D.cfg.hours[wd(day)], bookings: D.bookings.filter(b => b.start.startsWith(day)).sort(by("start")).map(bview) }; }
-  if (a === "leads") return D.chats.map(view).filter(c => !live().some(b => b.customer_id === c.customer_id)).sort(by("updated", -1)).map(c => { const p = D.customers.find(x => x.id === c.customer_id); return { ...c, ...ad(p.click_id), chat_id: c.id, interest: p.interest }; });
+  if (a === "bookings") { const day = q.slice(4); const off = offOn(day), shut = off.find(o => o.staff_id === null); return { hours: shut ? null : D.cfg.hours[wd(day)], closed_note: shut?.note || "", staff: D.staff.map(p => ({ id: p.id, name: p.name, hours: off.some(o => o.staff_id === p.id) ? null : p.hours[wd(day)] })), bookings: D.bookings.filter(b => b.start.startsWith(day)).sort(by("start")).map(bview) }; }
+  if (a === "customers" && !id) return D.customers.map(c => {
+    const b = live().filter(x => x.customer_id === c.id), t = now(), v = b.filter(x => x.end <= t && x.outcome !== "noshow"), nx = b.filter(x => x.end > t).map(x => x.start).sort(), h = D.chats.find(x => x.customer_id === c.id);
+    return { ...c, ...ad(c.click_id), chat_id: h?.id, visits: v.length, noshows: b.filter(x => x.outcome === "noshow").length, spent: v.reduce((n, x) => n + x.price, 0), last_visit: v.map(x => x.start).sort().at(-1) || null, next_visit: nx[0] || null, seen: h?.updated || c.created };
+  }).sort(by("seen", -1));
+  if (a === "customers" && method !== "DELETE") {
+    const c = D.customers.find(x => x.id === +id) || fail("This customer no longer exists");
+    if (method === "PUT") { Object.assign(c, { name: body.name.trim(), note: body.note.trim(), remind: body.remind, promo: body.promo }); return done(); }
+    if (method === "POST") {
+      const review = p.endsWith("/review"), v = live().filter(b => b.customer_id === c.id && b.end <= now() && b.outcome !== "noshow").sort(by("end")).at(-1);
+      if (review && !D.cfg.review_link) fail("Add your Google review link in Settings first.");
+      if (review && !v) fail("This customer has not visited yet.");
+      if (review && !c.remind) fail("This customer did not agree to messages, or asked us to stop.");
+      if (!review && !c.promo) fail("This customer has not agreed to offers.");
+      put(openChat(c), "ai", fill(review ? "review" : "comeback", c)); if (review) v.review = now(); else c.comeback = now(); return done();
+    }
+    return structuredClone({ ...c, chat_id: D.chats.find(x => x.customer_id === c.id)?.id, bookings: D.bookings.filter(b => b.customer_id === c.id).sort(by("start", -1)).map(bview) });
+  }
+  if (a === "basics") return structuredClone({ services: D.services, staff: D.staff, quick: D.cfg.quick });
+  if (a === "timeoff") {
+    if (method === "POST") {
+      if (body.last < body.first) fail("The last day can't be before the first");
+      D.timeoff.push({ id: ++D.seq, ...body, name: D.staff.find(x => x.id === body.staff_id)?.name });
+      return done({ booked: live().filter(b => (!body.staff_id || b.staff_id === body.staff_id) && b.start.slice(0, 10) >= body.first && b.start.slice(0, 10) <= body.last && b.end > now()).length });
+    }
+    if (method === "DELETE") { D.timeoff = D.timeoff.filter(o => o.id !== +id); return done(); }
+    return structuredClone(D.timeoff.filter(o => o.last >= now().slice(0, 10)).sort(by("first")));
+  }
   if (a === "overview") {
     const up = live().filter(b => b.end > now()).sort(by("start")), g = {};
     live().forEach(b => { const x = g[b.service_en] ||= { name: b.service_en, n: 0, value: 0 }; x.n++; x.value += b.price; });
@@ -393,10 +471,11 @@ async function demoApi(path, method, body) {
   if (a === "settings" && method === "PUT") {
     if (body.hours.some(h => h && !(h[0] && h[1] && h[0] < h[1]))) fail("Closing time must be later than opening time");
     if (body.assistant_on && !body.services.length) fail("Add at least one service before you turn the assistant on");
-    const { services, ...cfg } = body; Object.assign(D.cfg, cfg); D.services = services.map(s => ({ ...s, id: s.id || ++D.seq }));
-    return done({ ...D.cfg, services: D.services });
+    if (body.review_on && !body.review_link) fail("Add your Google review link first");
+    const { services, staff, ...cfg } = body; D.staff = staff.map(p => ({ ...p, id: p.id || ++D.seq })); D.bookings.forEach(b => { if (!D.staff.some(p => p.id === b.staff_id)) b.staff_id = null; }); Object.assign(D.cfg, cfg); D.services = services.map(s => ({ ...s, id: s.id || ++D.seq }));
+    return done({ ...D.cfg, services: D.services, staff: D.staff });
   }
-  if (a === "settings") return structuredClone({ ...D.cfg, services: D.services });
+  if (a === "settings") return structuredClone({ ...D.cfg, services: D.services, staff: D.staff });
   if (a === "reset") { reset(); return done(); }
   fail("Unknown request");
 }
@@ -412,7 +491,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PAGES = {
   chats: ["Chats", '<path d="M4 5h16v11H9l-5 4z"/>'], overview: ["Overview", '<path d="M4 20V10M12 20V4M20 20v-7"/>'],
-  bookings: ["Bookings", '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>'], leads: ["Leads", '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'],
+  bookings: ["Bookings", '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>'], customers: ["Customers", '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'],
   ads: ["Ads", '<path d="M4 10v4h4l8 5V5l-8 5zM19 9a4 4 0 0 1 0 6"/>'],
   try: ["Try it", '<path d="M7 2h10v20H7zM11 19h2"/>'], setup: ["Settings", '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'],
 };
@@ -476,20 +555,26 @@ async function openChat(id) {
   const T = $(".thread");
   if (T.dataset.id !== String(id) || !$(".msgs", T)) {
     T.dataset.id = id;
-    T.innerHTML = `<div class="thead"></div><div class="msgs" tabindex="0" aria-label="Messages"></div><div class="nt"></div><form class="compose"><input aria-label="Your reply" dir="auto" maxlength="2000" autocomplete="off"><button class="main">Send</button></form>`;
+    T.innerHTML = `<div class="thead"></div><div class="msgs" tabindex="0" aria-label="Messages"></div><div class="nt"></div><div class="quick"></div><form class="compose"><input aria-label="Your reply" dir="auto" maxlength="2000" autocomplete="off"><button class="main">Send</button></form>`;
     $("form", T).onsubmit = act(async e => { e.preventDefault(); const i = $(".compose input", T), text = i.value.trim(); if (!text) return; await api(`chats/${id}/reply`, "POST", { text }); i.value = ""; await tick(); });
+    api("basics").then(b => {
+      if (T.dataset.id !== String(id) || !b.quick.length) return;
+      $(".quick", T).innerHTML = `<select aria-label="Saved replies"><option value="">Saved replies</option>${b.quick.map(q => `<option>${esc(q)}</option>`).join("")}</select>`;
+      $(".quick select", T).onchange = e => { const i = $(".compose input", T); i.value = e.target.value; e.target.value = ""; i.focus(); };
+    }).catch(() => {});
     $(".thead", T).onclick = act(async e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.to === "back") return blank(); await api(`chats/${id}/status`, "POST", { status: b.dataset.to }); await tick(); });
   }
   S.open = c; $(".desk").classList.add("open");
   paint($(".thead", T), `<button class="back" data-to="back" aria-label="Back to chats">‹</button><div class="who"><b>${who(c)}</b>${stat(c.status)}</div>` +
     (c.status === "ai" ? '<button data-to="team">Take over</button>' : `<button data-to="ai">${c.status === "closed" ? "Reopen" : "Let AI answer"}</button>`) + (c.status !== "closed" ? '<button data-to="closed">Close</button>' : ""));
-  $(".compose", T).hidden = c.can_write === false;
+  $(".compose", T).hidden = $(".quick", T).hidden = c.can_write === false;
   paint($(".nt", T), c.can_write === false ? '<div class="notice">The last message from this customer is more than 24 hours old. WhatsApp lets you write again once they message you.</div>' : c.status === "needs" ? '<div class="notice">The assistant has stopped. This customer is waiting for a person.</div>' : "");
   $(".compose input", T).placeholder = c.status === "ai" ? "Reply yourself (this takes over the chat)" : "Write a reply";
   paintMsgs($(".msgs", T), bubbles(c.messages));
   const ok = c.bookings.filter(b => b.status === "confirmed");
   if (paint($(".side"), `<h2>${who(c)}</h2><dl><dt>Phone</dt><dd>${esc(c.phone)}</dd><dt>Language</dt><dd>${c.lang === "ar" ? "Arabic" : "English"}</dd>${c.ad ? `<dt>Came from</dt><dd>${esc(c.ad.source)}${c.ad.campaign ? `<br><span class="soft">${esc(c.ad.campaign)}</span>` : ""}</dd>` : ""}<dt>Appointments</dt><dd>${ok.length}</dd><dt>Booked value</dt><dd>${money(ok.reduce((a, b) => a + b.price, 0))}</dd></dl>
-    <h2>Appointments</h2>${c.bookings.map(b => `<div class="bk ${b.status === "cancelled" ? "off" : ""}"><b>${esc(b.service_en)}</b><br>${day(b.start)}, ${time(b.start)}<br>${money(b.price)}</div>`).join("") || '<p class="soft">None yet.</p>'}
+    ${c.note ? `<h2>Note</h2><p dir="auto" class="pre">${esc(c.note)}</p>` : ""}<button data-person="${c.customer_id}">Notes and history</button>
+    <h2 style="margin-top:22px">Appointments</h2>${c.bookings.map(b => `<div class="bk ${b.status === "cancelled" ? "off" : ""}"><b>${esc(b.service_en)}</b><br>${day(b.start)}, ${time(b.start)}<br>${money(b.price)}</div>`).join("") || '<p class="soft">None yet.</p>'}
     ${S.me.role === "owner" ? '<button class="link danger" id="forget">Delete this customer\'s data</button>' : ""}`) && $("#forget")) $("#forget").onclick = act(async () => {
       if (!await ask("Delete this customer, their messages and their appointments? This cannot be undone.", "Delete customer")) return;
       await api("customers/" + c.customer_id, "DELETE"); blank(); await tick(); toast("Customer deleted");
@@ -508,49 +593,64 @@ async function overview() {
   <section class="sheet"><h2>Booked services</h2>${o.services.map(s => `<div style="margin-bottom:12px">${esc(s.name)} <span class="soft">${s.n}, ${money(s.value)}</span><div class="bar" style="width:${s.n / max * 100}%"></div></div>`).join("") || '<p class="soft">Nothing booked yet.</p>'}</section></div></div></div>`;
 }
 
-/* Bookings: one page of the appointment book */
+/* Bookings: one page of the appointment book, a column for each person */
+const told = (r, tell, done) => r.not_told ? done + ". " + r.not_told : done + (tell ? " and the customer was told" : ". The customer was not told");
+const staffPick = (st, now) => `<label><span>With</span><select name="staff"><option value="">Anyone free</option>${st.map(p => `<option value="${p.id}" ${p.id === now ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>`;
 async function bookings() {
   if (!S.day) { const o = await api("overview"); S.day = (o.upcoming[0]?.start || S.data.now).slice(0, 10); }
-  const d = S.day, r = await api("bookings?day=" + d); if (page() !== "bookings") return;
-  const list = r.bookings.filter(b => b.status === "confirmed"), H = s => +s.slice(0, 2) + s.slice(3, 5) / 60;
+  const d = S.day, [r, base] = await Promise.all([api("bookings?day=" + d), api("basics")]); if (page() !== "bookings") return;
+  const list = r.bookings.filter(b => b.status === "confirmed"), H = s => +s.slice(0, 2) + s.slice(3, 5) / 60, past = b => b.start <= S.data.now;
   const from = Math.floor(Math.min(r.hours ? H(r.hours[0]) : 10, ...list.map(b => H(b.start.slice(11))))), to = Math.ceil(Math.max(r.hours ? H(r.hours[1]) : 18, ...list.map(b => H(b.end.slice(11)))));
-  const ends = []; list.forEach(b => { let i = ends.findIndex(e => e <= b.start); if (i < 0) i = ends.length; ends[i] = b.end; b.col = i; });
-  const w = 100 / Math.max(1, ends.length);
+  let cols = r.staff.map(p => ({ id: p.id, name: p.name, sub: p.hours ? `${time(d + "T" + p.hours[0])} to ${time(d + "T" + p.hours[1])}` : "Off" }));
+  const rest = list.filter(b => !cols.some(p => p.id === b.staff_id)), ends = [];
+  rest.forEach(b => { let i = ends.findIndex(e => e <= b.start); if (i < 0) i = ends.length; ends[i] = b.end; b.col = cols.length + i; });
+  list.forEach(b => { if (b.col == null) b.col = cols.findIndex(p => p.id === b.staff_id); });
+  if (cols.length) ends.forEach(() => cols.push({ name: "No one named", sub: "" }));
+  const n = Math.max(1, cols.length || ends.length), w = 100 / n;
   $("#main").innerHTML = `<div class="page"><div class="phead"><h1>${dt(d + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</h1><button data-d="-1">Previous</button><input type="date" aria-label="Go to date" value="${d}" style="width:auto"><button data-d="1">Next</button><button class="main" id="new">Add booking</button></div><div id="form"></div>
-  <p class="soft">${r.hours ? `Open ${time(d + "T" + r.hours[0])} to ${time(d + "T" + r.hours[1])}.` : "Closed on this day."} ${list.length} appointment${list.length === 1 ? "" : "s"}. Select one to move, remind or cancel.</p>
-  <div class="book">${Array.from({ length: to - from }, (_, i) => `<div class="hr">${(from + i) % 12 || 12} ${from + i < 12 ? "am" : "pm"}</div>`).join("")}<div class="pad">${list.map(b => { const a = H(b.start.slice(11)), z = H(b.end.slice(11)); return `<button class="ap" data-b="${b.id}" style="top:${(a - from) * 64 + 1}px;height:${(z - a) * 64 - 3}px;left:calc(${b.col * w}% + 6px);width:calc(${w}% - 8px)"><b>${who(b)}</b>${esc(b.service_en)}, ${time(b.start)}</button>`; }).join("")}</div></div><div id="pick"></div></div>`;
+  <p class="soft">${r.hours ? `Open ${time(d + "T" + r.hours[0])} to ${time(d + "T" + r.hours[1])}.` : `Closed on this day${r.closed_note ? ": " + esc(r.closed_note) : ""}.`} ${list.length} appointment${list.length === 1 ? "" : "s"}. Select one to change it.</p>
+  <div class="scroll"><div style="min-width:${86 + n * 118}px">${cols.length ? `<div class="heads">${cols.map(p => `<div style="width:${w}%"><b dir="auto">${esc(p.name)}</b><span class="soft small">${p.sub}</span></div>`).join("")}</div>` : ""}
+  <div class="book">${Array.from({ length: to - from }, (_, i) => `<div class="hr">${(from + i) % 12 || 12} ${from + i < 12 ? "am" : "pm"}</div>`).join("")}<div class="pad">${cols.slice(1).map((_, i) => `<i style="left:${(i + 1) * w}%"></i>`).join("")}${list.map(b => { const a = H(b.start.slice(11)), z = H(b.end.slice(11)); return `<button class="ap ${b.outcome === "noshow" ? "no" : ""}" data-b="${b.id}" style="top:${(a - from) * 64 + 1}px;height:${(z - a) * 64 - 3}px;left:calc(${b.col * w}% + 6px);width:calc(${w}% - 8px)"><b>${who(b)}</b>${esc(b.service_en)}, ${time(b.start)}</button>`; }).join("")}</div></div></div></div><div id="pick"></div></div>`;
   const go = v => { S.day = v; act(bookings)(); };
   $$("[data-d]").forEach(x => x.onclick = () => { const n = dt(d + "T12:00"); n.setDate(n.getDate() + +x.dataset.d); go(iso(n)); });
-  $("#new").onclick = act(() => newBooking(d));
+  $("#new").onclick = act(() => newBooking(d, base));
   $(".phead input[type=date]").onchange = e => e.target.value && go(e.target.value);
   $$("[data-b]").forEach(x => x.onclick = () => {
-    const b = list.find(q => q.id === +x.dataset.b);
-    $("#pick").innerHTML = `<section class="sheet" style="margin-top:18px"><h2>${who(b)}</h2><p>${esc(b.service_en)}, ${time(b.start)} to ${time(b.end)}, ${money(b.price)}<br><span class="soft">${esc(b.phone)}</span></p>${b.ad_source ? `<p class="soft">Came from ${esc(b.ad_source)}${b.ad_campaign ? ", " + esc(b.ad_campaign) : ""}</p>` : ""}<p class="soft">${b.reminded ? "Reminder sent " + day(b.reminded) + ", " + time(b.reminded) : "No reminder sent yet"}</p><div class="acts">${b.chat_id ? `<button data-chat="${b.chat_id}">Open chat</button>` : ""}<button id="mv">Move</button><button id="rm">Send reminder now</button><button class="danger" id="cx">Cancel appointment</button></div><div id="mvf"></div></section>`;
-    $("#rm").onclick = act(async () => { if (b.reminded && !await ask("This customer already had a reminder. Send another one?", "Send reminder")) return; await api(`bookings/${b.id}/remind`, "POST"); toast("Reminder sent"); await bookings(); });
-    $("#mv").onclick = () => {
-      $("#mvf").innerHTML = `<form class="fields" style="margin-top:14px"><label><span>New day</span><input type="date" name="day" value="${d}" required></label><label><span>Free times</span><select name="time" required></select></label><button class="main">Move appointment</button></form>`;
-      const f = $("#mvf form"), load = act(() => fillSlots(f, `booking=${b.id}`)); f.day.onchange = load; load();
-      f.onsubmit = act(async e => { e.preventDefault(); if (!f.time.value) throw Error("Choose a free time"); await api(`bookings/${b.id}/move`, "POST", { start: f.day.value + "T" + f.time.value }); S.day = f.day.value; toast("Appointment moved. The customer is not told automatically."); await bookings(); });
-    };
+    const b = list.find(q => q.id === +x.dataset.b), done = past(b);
+    $("#pick").innerHTML = `<section class="sheet" style="margin-top:18px"><h2>${who(b)}</h2><p>${esc(b.service_en)}${b.staff ? " with " + esc(b.staff) : ""}, ${time(b.start)} to ${time(b.end)}, ${money(b.price)}<br><span class="soft">${esc(b.phone)}</span></p>${b.ad_source ? `<p class="soft">Came from ${esc(b.ad_source)}${b.ad_campaign ? ", " + esc(b.ad_campaign) : ""}</p>` : ""}
+      <p class="soft">${done ? { came: "Marked as came", noshow: "Marked as did not come", "": "Not marked yet" }[b.outcome] : b.reminded ? "Reminder sent " + day(b.reminded) + ", " + time(b.reminded) : "No reminder sent yet"}</p>
+      <div class="acts"><button data-person="${b.customer_id}">Notes and history</button>${b.chat_id ? `<button data-chat="${b.chat_id}">Open chat</button>` : ""}${done ? '<button data-o="came">Came</button><button data-o="noshow">Did not come</button>' : '<button id="mv">Move</button><button id="rm">Send reminder now</button><button class="danger" id="cx">Cancel appointment</button>'}</div><div id="mvf"></div></section>`;
     $("#pick").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    $("#cx").onclick = act(async () => { if (!await ask("Cancel this appointment? The customer is not told automatically.", "Cancel appointment")) return; await api(`bookings/${b.id}/cancel`, "POST"); toast("Appointment cancelled"); await bookings(); });
+    $$("[data-o]").forEach(q => q.onclick = act(async () => { await api(`bookings/${b.id}/outcome`, "POST", { outcome: q.dataset.o }); toast("Saved"); await bookings(); }));
+    if (done) return;
+    $("#rm").onclick = act(async () => { if (b.reminded && !await ask("This customer already had a reminder. Send another one?", "Send reminder")) return; await api(`bookings/${b.id}/remind`, "POST"); toast("Reminder sent"); await bookings(); });
+    const tell = '<label class="check"><input type="checkbox" name="tell" checked><span>Tell the customer on WhatsApp</span></label>';
+    $("#mv").onclick = () => {
+      $("#mvf").innerHTML = `<form class="fields" style="margin-top:14px"><label><span>New day</span><input type="date" name="day" value="${d}" required></label>${base.staff.length ? staffPick(base.staff, b.staff_id) : ""}<label><span>Free times</span><select name="time" required></select></label>${tell}<button class="main">Move appointment</button></form>`;
+      const f = $("#mvf form"), load = act(() => fillSlots(f, `booking=${b.id}`)); f.day.onchange = load; if (f.staff) f.staff.onchange = load; load();
+      f.onsubmit = act(async e => { e.preventDefault(); if (!f.time.value) throw Error("Choose a free time"); const t = f.tell.checked, q = await api(`bookings/${b.id}/move`, "POST", { start: f.day.value + "T" + f.time.value, tell: t, staff_id: +f.staff?.value || null }); S.day = f.day.value; toast(told(q, t, "Appointment moved")); await bookings(); });
+    };
+    $("#cx").onclick = () => {
+      $("#mvf").innerHTML = `<form style="margin-top:14px">${tell}<button class="danger">Yes, cancel this appointment</button></form>`;
+      $("#mvf form").onsubmit = act(async e => { e.preventDefault(); const t = e.target.tell.checked, q = await api(`bookings/${b.id}/cancel`, "POST", { tell: t }); toast(told(q, t, "Appointment cancelled")); await bookings(); });
+    };
   });
 }
 
 async function fillSlots(f, q) {
   f.time.innerHTML = ""; if (!f.day.value) return;
-  const l = await api(`slots?day=${f.day.value}&${q}`);
+  const l = await api(`slots?day=${f.day.value}&${q}${f.staff?.value ? "&staff_id=" + f.staff.value : ""}`);
   f.time.innerHTML = l.length ? l.map(t => `<option value="${t}">${time(f.day.value + "T" + t)}</option>`).join("") : '<option value="">Nothing free</option>';
 }
-async function newBooking(d) {
-  const sv = await api("services");
+async function newBooking(d, base) {
+  const sv = base.services;
   if (!sv.length) throw Error("Add a service in Settings first");
   $("#form").innerHTML = `<form class="sheet" style="margin-bottom:18px"><h2>Add booking</h2><div class="fields"><label><span>Customer name</span><input name="who" required maxlength="40" dir="auto"></label><label><span>Phone</span><input name="phone" type="tel" required maxlength="25" placeholder="050 123 4567"></label>
-    <label><span>Service</span><select name="sid">${sv.map(s => `<option value="${s.id}">${esc(s.name_en)}, ${money(s.price)}</option>`).join("")}</select></label><label><span>Day</span><input type="date" name="day" value="${d}" required></label><label><span>Free times</span><select name="time" required></select></label>
-    <label class="check"><input type="checkbox" name="ok"><span>Customer agreed to WhatsApp reminders</span></label></div><div class="acts" style="margin-top:16px"><button class="main">Save booking</button><button type="button" id="nx">Close</button></div></form>`;
-  const f = $("#form form"), load = act(() => fillSlots(f, "service_id=" + f.sid.value)); f.sid.onchange = f.day.onchange = load; load(); f.who.focus();
+    <label><span>Service</span><select name="sid">${sv.map(s => `<option value="${s.id}">${esc(s.name_en)}, ${money(s.price)}</option>`).join("")}</select></label><label><span>Day</span><input type="date" name="day" value="${d}" required></label>${base.staff.length ? staffPick(base.staff) : ""}<label><span>Free times</span><select name="time" required></select></label>
+    <label class="check"><input type="checkbox" name="ok"><span>Customer agreed to WhatsApp reminders</span></label><label class="check"><input type="checkbox" name="promo"><span>Customer agreed to offers</span></label></div><div class="acts" style="margin-top:16px"><button class="main">Save booking</button><button type="button" id="nx">Close</button></div></form>`;
+  const f = $("#form form"), load = act(() => fillSlots(f, "service_id=" + f.sid.value)); f.sid.onchange = f.day.onchange = load; if (f.staff) f.staff.onchange = load; load(); f.who.focus();
   $("#nx").onclick = () => $("#form").innerHTML = "";
-  f.onsubmit = act(async e => { e.preventDefault(); if (!f.time.value) throw Error("Choose a free time"); await api("bookings", "POST", { name: f.who.value.trim(), phone: f.phone.value, service_id: +f.sid.value, start: f.day.value + "T" + f.time.value, remind: f.ok.checked }); S.day = f.day.value; toast("Booking saved"); await bookings(); });
+  f.onsubmit = act(async e => { e.preventDefault(); if (!f.time.value) throw Error("Choose a free time"); await api("bookings", "POST", { name: f.who.value.trim(), phone: f.phone.value, service_id: +f.sid.value, start: f.day.value + "T" + f.time.value, remind: f.ok.checked, promo: f.promo.checked, staff_id: +f.staff?.value || null }); S.day = f.day.value; toast("Booking saved"); await bookings(); });
 }
 
 /* Ads */
@@ -567,9 +667,38 @@ async function adsPage() {
   $("#csv").onclick = act(async () => { if (S.me.csv === false) $("#csvout").innerHTML = `<pre>${esc((await api("ads/csv")).text)}</pre>`; else location.href = "/api/ads/conversions.csv"; });
 }
 
-async function leads() {
-  const l = await api("leads"); if (page() !== "leads") return;
-  $("#main").innerHTML = `<div class="page"><div class="phead"><h1>Leads</h1></div><p class="soft">People who wrote in and have no appointment yet.</p><section class="sheet">${l.length ? `<table class="tbl"><thead><tr><th>Customer<th>Asked about<th class="hide-s">Status<th class="hide-s">Last message<th></tr></thead><tbody>${l.map(c => `<tr><td>${who(c)}${c.name ? `<br><span class="soft small">${esc(c.phone)}</span>` : ""}${c.ad_source ? `<br><span class="soft small">${esc(c.ad_source)}${c.ad_campaign ? ", " + esc(c.ad_campaign) : ""}</span>` : ""}<td>${esc(c.interest) || '<span class="soft">Not said</span>'}<td class="hide-s">${stat(c.status)}<td class="hide-s">${ago(c.updated)}<td style="text-align:right"><button data-chat="${c.chat_id}">Open chat</button></tr>`).join("")}</tbody></table>` : '<p class="soft">Everyone who wrote in has an appointment.</p>'}</section></div>`;
+/* Customers */
+const FIND = { all: ["Everyone", () => true], leads: ["No appointment yet", c => !c.visits && !c.next_visit], next: ["Coming up", c => c.next_visit], away: ["Not seen for 45 days", c => c.last_visit && !c.next_visit && dt(S.data.now) - dt(c.last_visit) > 45 * 864e5], noshow: ["Missed one", c => c.noshows] };
+async function customers() {
+  if (S.person) return person(S.person);
+  const l = await api("customers"); if (page() !== "customers") return;
+  $("#main").innerHTML = `<div class="page"><div class="phead"><h1>Customers</h1></div><input id="cq" type="search" aria-label="Search customers" placeholder="Search name, number or note"><div class="tabs" style="padding:8px 0 0;margin-bottom:16px"></div><section class="sheet" id="cl"></section></div>`;
+  const draw = () => {
+    const q = (S.cq || "").toLowerCase(), k = S.cf || "all", rows = l.filter(FIND[k][1]).filter(c => !q || [c.name, c.phone, c.note].join(" ").toLowerCase().includes(q));
+    $(".tabs").innerHTML = Object.entries(FIND).map(([x, [t, f]]) => `<button data-f="${x}" aria-pressed="${x === k}">${t} ${l.filter(f).length}</button>`).join("");
+    $("#cl").innerHTML = rows.map(c => `<div class="line"><span><b>${who(c)}</b><span class="soft small">${c.visits ? `${c.visits} visit${c.visits === 1 ? "" : "s"}, ${money(c.spent)}` : c.interest ? "Asked about " + esc(c.interest) : "No visits yet"}${c.noshows ? `, missed ${c.noshows}` : ""}${c.ad_source ? `. From ${esc(c.ad_source)}` : ""}</span></span><span class="soft small hide-s">${c.next_visit ? "Next: " + day(c.next_visit) : c.last_visit ? "Last: " + day(c.last_visit) : ""}</span><button data-person="${c.id}">Open</button></div>`).join("") || '<p class="soft">No customers here.</p>';
+  };
+  $("#cq").value = S.cq || ""; $("#cq").oninput = e => { S.cq = e.target.value; draw(); };
+  $(".tabs").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { S.cf = b.dataset.f; draw(); } };
+  draw();
+}
+async function person(id) {
+  let c; try { c = await api("customers/" + id); } catch { S.person = null; return customers(); }
+  if (page() !== "customers") return;
+  const now = S.data.now, ok = c.bookings.filter(b => b.status === "confirmed" && b.end <= now && b.outcome !== "noshow");
+  $("#main").innerHTML = `<div class="page"><div class="phead"><button id="bk">All customers</button><h1>${who(c)}</h1>${c.chat_id ? `<button data-chat="${c.chat_id}">Open chat</button>` : ""}</div>
+  <p class="sum">${ok.length ? `<b>${ok.length}</b> visit${ok.length === 1 ? "" : "s"} worth <b>${money(ok.reduce((a, b) => a + b.price, 0))}</b>.` : "No visits yet."}</p>
+  <div class="two"><section class="sheet"><h2>Appointments</h2>${c.bookings.map(b => `<div class="line"><span><b>${esc(b.service_en)}${b.staff ? " with " + esc(b.staff) : ""}</b><span class="soft small">${day(b.start)} ${b.start.slice(0, 4)}, ${time(b.start)}</span></span><span>${b.status === "cancelled" ? "Cancelled" : b.start > now ? "Coming up" : b.outcome === "noshow" ? '<span class="bad">Did not come</span>' : "Came"}</span></div>`).join("") || '<p class="soft">None yet.</p>'}</section>
+  <form class="sheet" id="cf"><h2>Details</h2><label><span>Name</span><input name="nm" maxlength="40" dir="auto" value="${esc(c.name)}"></label><p class="soft small">${esc(c.phone)}</p><label><span>Note for the team, never sent to the customer</span><textarea name="note" rows="4" maxlength="2000" dir="auto">${esc(c.note)}</textarea></label>
+  <label class="check"><input type="checkbox" name="rem" ${c.remind ? "checked" : ""}><span>Agreed to reminders</span></label><label class="check"><input type="checkbox" name="pro" ${c.promo ? "checked" : ""}><span>Agreed to offers</span></label><button class="main" style="margin-top:14px">Save details</button>
+  <h2 style="margin-top:26px">Send a message</h2><div class="acts"><button type="button" data-send="review">Ask for a review</button><button type="button" data-send="comeback">Invite back</button></div>${c.comeback ? `<p class="soft small">Last invited ${day(c.comeback)}</p>` : ""}</form></div></div>`;
+  $("#bk").onclick = () => { S.person = null; act(customers)(); };
+  const f = $("#cf");
+  f.onsubmit = act(async e => { e.preventDefault(); await api("customers/" + id, "PUT", { name: f.nm.value, note: f.note.value, remind: f.rem.checked, promo: f.pro.checked }); toast("Details saved"); await tick(); await person(id); });
+  $$("[data-send]").forEach(b => b.onclick = act(async () => {
+    const r = b.dataset.send === "review"; if (!await ask(r ? "Send this customer your Google review link?" : "Send this customer an invitation to come back?", "Send")) return;
+    await api(`customers/${id}/send/${b.dataset.send}`, "POST"); toast(r ? "Review request sent" : "Invitation sent"); await person(id);
+  }));
 }
 
 /* Try it */
@@ -600,28 +729,50 @@ async function tryRefresh() {
 }
 
 /* Settings */
+const week = l => l.map(r => { const [on, a, b] = $$("input", r); return on.checked ? [a.value, b.value] : null; });
 async function settings() {
-  const [s, cn, us] = await Promise.all([api("settings"), api("connections"), api("users")]); if (page() !== "setup") return;
+  const [s, cn, us, off] = await Promise.all([api("settings"), api("connections"), api("users"), api("timeoff")]); if (page() !== "setup") return;
   const row = v => `<div class="sv" data-id="${v.id || ""}"><label><span>Name</span><input name="name_en" required maxlength="80" value="${esc(v.name_en)}"></label><label><span>Arabic name</span><input name="name_ar" dir="rtl" maxlength="80" value="${esc(v.name_ar)}"></label><label><span>Other words customers use</span><input name="aliases" dir="auto" maxlength="300" value="${esc(v.aliases)}"></label><label><span>Price</span><input name="price" type="number" min="0" required value="${v.price ?? ""}"></label><label><span>Minutes</span><input name="minutes" type="number" min="5" max="720" required value="${v.minutes ?? 60}"></label><button type="button" class="danger rm">Remove</button></div>`;
+  const DAY3 = DAYS.map(x => x.slice(0, 3));
+  const man = p => { const on = p.hours.find(Boolean) || ["10:00", "22:00"]; return `<fieldset class="man" data-id="${p.id || ""}"><div class="fields"><label><span>Name</span><input name="name" required maxlength="40" value="${esc(p.name)}"></label><label><span>Arabic name</span><input name="name_ar" dir="rtl" maxlength="40" value="${esc(p.name_ar)}"></label></div>
+    <div class="picks"><span class="soft small">Does</span>${s.services.map(v => `<label class="check"><input type="checkbox" name="sv" value="${v.id}" ${!p.services.length || p.services.includes(v.id) ? "checked" : ""}><span>${esc(v.name_en)}</span></label>`).join("")}</div>
+    <details><summary>Working hours</summary>${DAY3.map((x, i) => `<div class="day"><label class="check"><input type="checkbox" ${p.hours[i] ? "checked" : ""}><span>${x}</span></label><input type="time" aria-label="${x} starts" value="${(p.hours[i] || on)[0]}"><input type="time" aria-label="${x} ends" value="${(p.hours[i] || on)[1]}"></div>`).join("")}</details><button type="button" class="danger rmm">Remove</button></fieldset>`; };
   $("#main").innerHTML = `<div class="page"><div class="phead"><h1>Settings</h1></div><form class="set">
-  <section class="sheet"><h2>Business</h2><div class="fields"><label><span>Name</span><input id="s-name" required maxlength="80" value="${esc(s.name)}"></label><label><span>Address</span><input id="s-address" maxlength="200" value="${esc(s.address)}"></label><label><span>Appointments at the same time</span><input id="s-cap" type="number" min="1" max="50" required value="${s.capacity}"></label><label class="check" style="align-self:end;min-height:40px"><input id="s-on" type="checkbox" ${s.assistant_on ? "checked" : ""}><span>Assistant answers new messages</span></label></div></section>
+  <section class="sheet"><h2>Business</h2><div class="fields"><label><span>Name</span><input id="s-name" required maxlength="80" value="${esc(s.name)}"></label><label><span>Address</span><input id="s-address" maxlength="200" value="${esc(s.address)}"></label><label><span>Appointments at the same time, when no staff are listed</span><input id="s-cap" type="number" min="1" max="50" required value="${s.capacity}"></label><label class="check" style="align-self:end;min-height:40px"><input id="s-on" type="checkbox" ${s.assistant_on ? "checked" : ""}><span>Assistant answers new messages</span></label></div></section>
   <section class="sheet"><h2>Services and prices</h2><p class="soft">The assistant only quotes what is written here, in ${esc(s.currency)}.</p><div id="svs">${s.services.map(row).join("")}</div><button type="button" id="add">Add a service</button></section>
-  <section class="sheet"><h2>Opening hours</h2>${DAYS.map((d, i) => `<div class="day"><label class="check"><input type="checkbox" ${s.hours[i] ? "checked" : ""}><span>${d.slice(0, 3)}</span></label><input type="time" aria-label="${d} opens" value="${s.hours[i]?.[0] || "10:00"}"><input type="time" aria-label="${d} closes" value="${s.hours[i]?.[1] || "22:00"}"></div>`).join("")}</section>
-  <section class="sheet"><h2>Reminders and ads</h2><div class="fields"><label class="check"><input id="s-rem" type="checkbox" ${s.reminder_on ? "checked" : ""}><span>Send WhatsApp reminders</span></label><label><span>Hours before the appointment</span><input id="s-hrs" type="number" min="2" max="72" required value="${s.reminder_hours}"></label><label><span>Approved template name</span><input id="s-tpl" required pattern="[a-z0-9_]+" value="${esc(s.reminder_template)}"></label><label><span>Conversion name in Google Ads</span><input id="s-cnv" required maxlength="100" value="${esc(s.conversion_name)}"></label></div></section>
+  <section class="sheet"><h2>Who does the work</h2><p class="soft">Each person gets their own column in Bookings. The assistant only offers times when someone who does that service is free.</p><div id="men">${s.staff.map(man).join("")}</div><button type="button" id="addm">Add a person</button></section>
+  <section class="sheet"><h2>Opening hours</h2><div id="open">${DAYS.map((d, i) => `<div class="day"><label class="check"><input type="checkbox" ${s.hours[i] ? "checked" : ""}><span>${d.slice(0, 3)}</span></label><input type="time" aria-label="${d} opens" value="${s.hours[i]?.[0] || "10:00"}"><input type="time" aria-label="${d} closes" value="${s.hours[i]?.[1] || "22:00"}"></div>`).join("")}</div></section>
+  <section class="sheet"><h2>Messages sent by themselves</h2><p class="soft">WhatsApp must approve each template first. Review requests and invitations go out between 10 am and 8 pm.</p><div class="fields"><label class="check"><input id="s-rem" type="checkbox" ${s.reminder_on ? "checked" : ""}><span>Send WhatsApp reminders</span></label><label><span>Hours before the appointment</span><input id="s-hrs" type="number" min="2" max="72" required value="${s.reminder_hours}"></label><label><span>Approved template name</span><input id="s-tpl" required pattern="[a-z0-9_]+" value="${esc(s.reminder_template)}"></label><label><span>Hours before an appointment when customers can no longer change it themselves</span><input id="s-not" type="number" min="0" max="72" required value="${s.notice_hours}"></label>
+    <label class="check"><input id="s-rev" type="checkbox" ${s.review_on ? "checked" : ""}><span>Ask for a Google review 2 hours after a visit</span></label><label><span>Google review link</span><input id="s-link" type="url" maxlength="300" placeholder="https://g.page/r/..." value="${esc(s.review_link)}"></label><label><span>Review template name</span><input id="s-rtp" required pattern="[a-z0-9_]+" value="${esc(s.review_template)}"></label>
+    <label class="check"><input id="s-cb" type="checkbox" ${s.comeback_on ? "checked" : ""}><span>Invite customers back, only those who agreed to offers</span></label><label><span>Days since the last visit</span><input id="s-cbd" type="number" min="14" max="365" required value="${s.comeback_days}"></label><label><span>Invitation template name</span><input id="s-cbt" required pattern="[a-z0-9_]+" value="${esc(s.comeback_template)}"></label></div></section>
+  <section class="sheet"><h2>Saved replies and ads</h2><div class="fields"><label><span>Saved replies, one on each line</span><textarea id="s-quick" rows="4" dir="auto">${esc(s.quick.join("\n"))}</textarea></label><label><span>Conversion name in Google Ads</span><input id="s-cnv" required maxlength="100" value="${esc(s.conversion_name)}"></label></div></section>
   <div class="save"><button class="main">Save settings</button>${S.me.demo ? '<button type="button" class="link danger" id="reset">Reset demo data</button>' : ""}</div></form>
+  <section class="sheet" style="margin-top:22px"><h2>Days off and closed days</h2>${off.map(o => `<div class="line"><span><b>${o.staff_id ? esc(o.name) + " is off" : "Salon closed"}</b><span class="soft small">${day(o.first)}${o.last !== o.first ? " to " + day(o.last) : ""}${o.note ? ", " + esc(o.note) : ""}</span></span><button class="danger" data-off="${o.id}">Remove</button></div>`).join("") || '<p class="soft">None planned.</p>'}
+  <form id="nof" class="fields" style="margin-top:18px"><label><span>Who</span><select name="who"><option value="">Whole salon</option>${s.staff.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></label><label><span>Reason</span><input name="note" maxlength="100" placeholder="Eid holiday"></label><label><span>First day</span><input name="a" type="date" required></label><label><span>Last day</span><input name="b" type="date" required></label><button>Add days off</button></form></section>
   <section class="sheet" style="margin-top:22px"><h2>Connections</h2>${[["whatsapp", "WhatsApp", "Webhook address: " + cn.webhook], ["telegram", "Phone alerts by Telegram", "Rings when a customer is waiting for a person"], ["ai", "AI model", cn.ai ? "Reads free wording. Built-in rules take over if it fails" : "Built-in rules are reading the messages"]].map(([k, t, x]) => `<div class="line"><span><b>${t}</b><span class="soft small">${esc(x)}</span></span>${cn[k] ? `<button data-test="${k}">Test</button>` : '<span class="soft">Not connected</span>'}</div>`).join("")}</section>
   ${S.me.demo ? "" : `<section class="sheet" style="margin-top:22px"><h2>People</h2>${us.map(u => `<div class="line"><span><b>${esc(u.name)}</b><span class="soft small">${esc(u.email)}</span></span><span>${u.role === "owner" ? "Owner" : "Staff"}</span>${u.id === S.me.id ? "" : `<button class="danger" data-rmu="${u.id}">Remove</button>`}</div>`).join("")}
   <form id="nu" class="fields" style="margin-top:18px"><label><span>Name</span><input name="nm" required maxlength="60"></label><label><span>Email</span><input name="em" type="email" required></label><label><span>First password, at least 10 characters</span><input name="pw" type="password" minlength="10" required autocomplete="new-password"></label><label><span>Can do</span><select name="rl"><option value="staff">Staff: chats and bookings</option><option value="owner">Owner: everything</option></select></label><button>Add person</button></form></section>`}</div>`;
+  let dirty = false; const saved = () => { if (dirty) throw Error("Save your settings first, so your changes are not lost"); };
+  $("form.set").addEventListener("input", () => dirty = true); $("form.set").addEventListener("click", e => { if (e.target.matches("#add,#addm,.rm,.rmm")) dirty = true; });
+  $("#addm").onclick = () => { $("#men").insertAdjacentHTML("beforeend", man({ name: "", name_ar: "", services: [], hours: s.hours })); $("#men .man:last-child input").focus(); };
+  $("#men").onclick = e => { if (e.target.matches(".rmm")) e.target.closest(".man").remove(); };
+  $("#nof").a.onchange = e => { const b = $("#nof").b; if (!b.value || b.value < e.target.value) b.value = e.target.value; };
+  $("#nof").onsubmit = act(async e => { e.preventDefault(); saved(); const f = e.target, q = await api("timeoff", "POST", { staff_id: +f.who.value || null, first: f.a.value, last: f.b.value, note: f.note.value }); toast(q.booked ? `Saved. ${q.booked} appointment${q.booked === 1 ? " is" : "s are"} already booked then: move or cancel ${q.booked === 1 ? "it" : "them"} in Bookings.` : "Days off saved"); await settings(); });
+  $$("[data-off]").forEach(b => b.onclick = act(async () => { saved(); await api("timeoff/" + b.dataset.off, "DELETE"); await settings(); }));
   $$("[data-test]").forEach(b => b.onclick = act(async () => { b.disabled = true; try { toast((await api(`connections/${b.dataset.test}/test`, "POST")).text); } finally { b.disabled = false; } }));
-  $$("[data-rmu]").forEach(b => b.onclick = act(async () => { if (!await ask("Remove this person? They are logged out at once.", "Remove")) return; await api("users/" + b.dataset.rmu, "DELETE"); await settings(); }));
-  if ($("#nu")) $("#nu").onsubmit = act(async e => { e.preventDefault(); const f = e.target; await api("users", "POST", { name: f.nm.value, email: f.em.value, password: f.pw.value, role: f.rl.value }); toast("Person added"); await settings(); });
+  $$("[data-rmu]").forEach(b => b.onclick = act(async () => { saved(); if (!await ask("Remove this person? They are logged out at once.", "Remove")) return; await api("users/" + b.dataset.rmu, "DELETE"); await settings(); }));
+  if ($("#nu")) $("#nu").onsubmit = act(async e => { e.preventDefault(); saved(); const f = e.target; await api("users", "POST", { name: f.nm.value, email: f.em.value, password: f.pw.value, role: f.rl.value }); toast("Person added"); await settings(); });
   $("#add").onclick = () => { $("#svs").insertAdjacentHTML("beforeend", row({})); $("#svs .sv:last-child input").focus(); };
   $("#svs").onclick = e => { if (e.target.matches(".rm")) e.target.closest(".sv").remove(); };
   $("form.set").onsubmit = act(async e => {
     e.preventDefault();
-    await api("settings", "PUT", { name: $("#s-name").value, address: $("#s-address").value, capacity: +$("#s-cap").value, assistant_on: $("#s-on").checked, reminder_on: $("#s-rem").checked, reminder_hours: +$("#s-hrs").value, reminder_template: $("#s-tpl").value, conversion_name: $("#s-cnv").value,
+    await api("settings", "PUT", { name: $("#s-name").value, address: $("#s-address").value, capacity: +$("#s-cap").value, assistant_on: $("#s-on").checked, reminder_on: $("#s-rem").checked, reminder_hours: +$("#s-hrs").value, reminder_template: $("#s-tpl").value, conversion_name: $("#s-cnv").value, notice_hours: +$("#s-not").value, review_on: $("#s-rev").checked, review_link: $("#s-link").value.trim(), review_template: $("#s-rtp").value, comeback_on: $("#s-cb").checked, comeback_days: +$("#s-cbd").value, comeback_template: $("#s-cbt").value, quick: $("#s-quick").value.split("\n").filter(x => x.trim()),
+      staff: $$(".man").map(m => {
+        const v = $$("[name=sv]", m), on = v.filter(x => x.checked).map(x => +x.value); if (v.length && !on.length) throw Error("Choose at least one service for " + ($("[name=name]", m).value || "each person"));
+        return { id: +m.dataset.id || null, name: $("[name=name]", m).value, name_ar: $("[name=name_ar]", m).value, services: on.length === v.length ? [] : on, hours: week($$(".day", m)) };
+      }),
       services: $$(".sv").map(r => ({ id: +r.dataset.id || null, ...Object.fromEntries($$("input", r).map(i => [i.name, i.type === "number" ? +i.value : i.value])) })),
-      hours: $$(".day").map(r => { const [on, a, b] = $$("input", r); return on.checked ? [a.value, b.value] : null; }) });
+      hours: week($$("#open .day")) });
     toast("Settings saved"); await tick(); await settings();
   });
   if ($("#reset")) $("#reset").onclick = act(async () => { if (!await ask("Replace everything with the demo data? Your changes will be lost.", "Reset demo data")) return; await api("reset", "POST"); S.chat = S.tryChat = S.trace = S.day = null; await tick(); await settings(); toast("Demo data reset"); });
@@ -632,12 +783,15 @@ async function tick() {
   $("#biz").textContent = S.data.business; $("#onoff").textContent = S.data.assistant_on ? "Assistant is on" : "Assistant is off";
   const n = S.data.chats.filter(c => c.status === "needs").length;
   document.title = (n ? `(${n}) ` : "") + "Istiqbal";
-  paint($("#nav"), Object.entries(PAGES).filter(([k]) => allowed(k)).map(([k, [t, i]]) => `<a href="#${k}" ${page() === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${t}${k === "chats" && n ? `<span class="count" title="Waiting for you">${n}</span>` : ""}</a>`).join(""));
+  paint($("#nav"), Object.entries(PAGES).filter(([k]) => allowed(k)).map(([k, [t, i]]) => `<a href="#${k}" data-nav ${page() === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${t}${k === "chats" && n ? `<span class="count" title="Waiting for you">${n}</span>` : ""}</a>`).join(""));
   if (page() === "chats" && $(".rows")) { list(); if (S.chat) await openChat(S.chat); }
   if (page() === "try" && $(".phone")) await tryRefresh();
 }
-const show = act(async () => { await tick(); await { chats, overview, bookings, leads, ads: adsPage, try: tryIt, setup: settings }[page()](); });
-document.addEventListener("click", e => { const b = e.target.closest("[data-chat]"); if (b) { S.chat = +b.dataset.chat; S.filter = "all"; S.q = ""; location.hash = "chats"; } });
+const show = act(async () => { await tick(); await { chats, overview, bookings, customers, ads: adsPage, try: tryIt, setup: settings }[page()](); });
+document.addEventListener("click", e => {
+  if (e.target.closest('[data-nav][href="#customers"]')) { S.person = null; if (page() === "customers") act(customers)(); }
+  const p = e.target.closest("[data-person]"); if (p) { S.person = +p.dataset.person; if (page() === "customers") act(customers)(); else location.hash = "customers"; }
+  const b = e.target.closest("[data-chat]"); if (b) { S.chat = +b.dataset.chat; S.filter = "all"; S.q = ""; location.hash = "chats"; } });
 addEventListener("hashchange", () => { $("#main").scrollTop = 0; show(); });
 act(async () => {
   S.me = await api("me");

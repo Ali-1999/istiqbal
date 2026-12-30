@@ -88,7 +88,7 @@ def owner(request: Request):
 
 
 def rows(con, q, *a):
-    return [dict(r) for r in con.execute(q, a)]
+    return [dict(r) for r in con.execute(q, a[0] if a and isinstance(a[0], dict) else a)]
 
 
 # ---------- accounts ----------
@@ -160,7 +160,7 @@ def setup(body: Setup, request: Request, response: Response):
         ok = not blocked and secrets.compare_digest(body.code.strip().encode(), config.setup_code().encode())
         if ok:
             uid = con.execute("INSERT INTO users(email,name,role,password) VALUES(?,?,'owner',?)", (body.email.lower(), body.name.strip(), auth.hash_password(body.password))).lastrowid
-            seed.defaults(con, name=body.business.strip(), address="", assistant_on=False, capacity=1, reminder_on=False, timezone=body.timezone,
+            seed.defaults(con, name=body.business.strip(), address="", assistant_on=False, capacity=1, reminder_on=False, review_link="", quick=[], timezone=body.timezone,
                           currency=body.currency, currency_ar=config.CURRENCIES[body.currency], country_code=body.country_code)
             sign_in(con, response, request, uid)
         elif not blocked:
@@ -261,10 +261,10 @@ class Status(BaseModel):
 
 
 SHOWN = "coalesce(nullif(c.name,''), c.wa_name) name, coalesce(c.phone,'') phone"
-CHATS = f"""SELECT ch.id, ch.status, ch.unread, ch.updated, ch.customer_id, ch.channel, ch.last_in, {SHOWN}, c.lang,
+CHATS = f"""SELECT ch.id, ch.status, ch.unread, ch.updated, ch.customer_id, ch.channel, ch.last_in, {SHOWN}, c.lang, c.note,
   (SELECT text FROM messages WHERE chat_id=ch.id ORDER BY id DESC LIMIT 1) last
   FROM chats ch JOIN customers c ON c.id=ch.customer_id"""
-BOOKINGS = f"SELECT b.*, {SHOWN}, ch.id chat_id, k.source ad_source, k.campaign ad_campaign FROM bookings b JOIN customers c ON c.id=b.customer_id LEFT JOIN chats ch ON ch.customer_id=c.id LEFT JOIN clicks k ON k.id=b.click_id"
+BOOKINGS = f"SELECT b.*, {SHOWN}, ch.id chat_id, k.source ad_source, k.campaign ad_campaign, p.name staff FROM bookings b JOIN customers c ON c.id=b.customer_id LEFT JOIN chats ch ON ch.customer_id=c.id LEFT JOIN clicks k ON k.id=b.click_id LEFT JOIN staff p ON p.id=b.staff_id"
 
 
 @app.get("/api/chats")
@@ -335,10 +335,29 @@ class NewBooking(BaseModel):
     service_id: int
     start: datetime
     remind: bool = False
+    promo: bool = False
+    staff_id: int | None = None
 
 
 class Move(BaseModel):
     start: datetime
+    tell: bool = False
+    staff_id: int | None = None
+
+
+class Tell(BaseModel):
+    tell: bool = False
+
+
+class Outcome(BaseModel):
+    outcome: Literal["", "came", "noshow"]
+
+
+class Customer(BaseModel):
+    name: str = Field("", max_length=40)
+    note: str = Field("", max_length=2000)
+    remind: bool
+    promo: bool
 
 
 @app.get("/api/services")
@@ -347,41 +366,58 @@ def services():
         return service.settings(con)["services"]
 
 
+@app.get("/api/basics")
+def basics():
+    """What every member of the team may read from the settings."""
+    with db.tx() as con:
+        cfg = service.settings(con)
+        return {"services": cfg["services"], "staff": [{"id": p["id"], "name": p["name"], "services": p["services"]} for p in cfg["staff"]], "quick": cfg.get("quick", [])}
+
+
 @app.get("/api/slots")
-def slots(day: date, service_id: int = 0, booking: int = 0):
+def slots(day: date, service_id: int = 0, booking: int = 0, staff_id: int = 0):
     with db.tx() as con:
         cfg = service.settings(con)
         if booking:
             b = con.execute("SELECT * FROM bookings WHERE id=?", (booking,)).fetchone()
-            minutes = int((datetime.fromisoformat(b["end"]) - datetime.fromisoformat(b["start"])).total_seconds() // 60) if b else 0
+            minutes, service_id = (service.minutes_of(b), b["service_id"]) if b else (0, 0)
         else:
             minutes = next((s["minutes"] for s in cfg["services"] if s["id"] == service_id), 0)
-        return service.free_slots(con, cfg, day, minutes, booking) if minutes else []
+        return service.free_slots(con, cfg, day, minutes, booking, service_id or None, staff_id or None) if minutes else []
 
 
 @app.get("/api/bookings")
 def bookings(day: date):
     with db.tx() as con:
         cfg = service.settings(con)
-        return {"hours": cfg["hours"][day.weekday()],
+        off = rows(con, "SELECT staff_id, note FROM timeoff WHERE first<=? AND last>=?", day.isoformat(), day.isoformat())
+        shut = next((o for o in off if o["staff_id"] is None), None)
+        return {"hours": None if shut else cfg["hours"][day.weekday()], "closed_note": shut["note"] if shut else "",
+                "staff": [{"id": p["id"], "name": p["name"], "hours": None if p["id"] in {o["staff_id"] for o in off} else p["hours"][day.weekday()]} for p in cfg["staff"]],
                 "bookings": rows(con, BOOKINGS + " WHERE b.start>=? AND b.start<? ORDER BY b.start, b.id", day.isoformat(), (day + timedelta(days=1)).isoformat())}
 
 
 @app.post("/api/bookings")
 def add_booking(body: NewBooking):
-    return {"id": service.book_by_hand(body.name, body.phone, body.service_id, body.start.replace(tzinfo=None, second=0, microsecond=0), body.remind)}
+    return {"id": service.book_by_hand(body.name, body.phone, body.service_id, body.start.replace(tzinfo=None, second=0, microsecond=0), body.remind, body.promo, body.staff_id)}
 
 
 @app.post("/api/bookings/{bid}/move")
 def move(bid: int, body: Move):
-    service.move_booking(bid, body.start.replace(tzinfo=None, second=0, microsecond=0))
-    return {"ok": True}
+    return {"not_told": service.move_booking(bid, body.start.replace(tzinfo=None, second=0, microsecond=0), body.tell, body.staff_id)}
 
 
 @app.post("/api/bookings/{bid}/cancel")
-def cancel(bid: int):
+def cancel(bid: int, body: Tell):
+    return {"not_told": service.cancel_booking(bid, body.tell)}
+
+
+@app.post("/api/bookings/{bid}/outcome")
+def outcome(bid: int, body: Outcome):
     with db.tx() as con:
-        con.execute("UPDATE bookings SET status='cancelled' WHERE id=?", (bid,))
+        now = service.stamp(service.now(service.settings(con)))
+        if not con.execute("UPDATE bookings SET outcome=? WHERE id=? AND status='confirmed' AND start<=?", (body.outcome, bid, now)).rowcount:
+            raise service.Refused("You can mark this once the appointment has started")
     return {"ok": True}
 
 
@@ -396,12 +432,47 @@ def remind_now(bid: int):
     return {"ok": True}
 
 
-@app.get("/api/leads")
-def leads():
+# ---------- customers ----------
+@app.get("/api/customers")
+def customers():
+    """Everyone, with their visits. The ones with no appointment yet are the leads."""
     with db.tx() as con:
-        return rows(con, f"""SELECT c.id, {SHOWN}, c.lang, c.interest, ch.id chat_id, ch.status, ch.updated, k.source ad_source, k.campaign ad_campaign
-          FROM customers c JOIN chats ch ON ch.customer_id=c.id LEFT JOIN clicks k ON k.id=c.click_id
-          WHERE NOT EXISTS(SELECT 1 FROM bookings b WHERE b.customer_id=c.id AND b.status='confirmed') ORDER BY ch.updated DESC LIMIT 500""")
+        t = service.stamp(service.now(service.settings(con)))
+        return rows(con, f"""SELECT c.id, {SHOWN}, c.lang, c.interest, c.note, c.promo, ch.id chat_id, ch.status, k.source ad_source, k.campaign ad_campaign,
+          count(CASE WHEN b.end<=:t AND b.outcome<>'noshow' THEN 1 END) visits, count(CASE WHEN b.outcome='noshow' THEN 1 END) noshows,
+          coalesce(sum(CASE WHEN b.end<=:t AND b.outcome<>'noshow' THEN b.price END),0) spent,
+          max(CASE WHEN b.end<=:t AND b.outcome<>'noshow' THEN b.start END) last_visit, min(CASE WHEN b.end>:t THEN b.start END) next_visit,
+          max(coalesce(ch.updated,''), c.created) seen
+          FROM customers c LEFT JOIN chats ch ON ch.customer_id=c.id LEFT JOIN clicks k ON k.id=c.click_id
+          LEFT JOIN bookings b ON b.customer_id=c.id AND b.status='confirmed' GROUP BY c.id ORDER BY seen DESC, c.id DESC LIMIT 1000""", {"t": t})
+
+
+@app.get("/api/customers/{cid}")
+def customer(cid: int):
+    with db.tx() as con:
+        found = rows(con, f"SELECT c.id, {SHOWN}, c.lang, c.note, c.remind, c.promo, c.comeback, ch.id chat_id FROM customers c LEFT JOIN chats ch ON ch.customer_id=c.id WHERE c.id=?", cid)
+        if not found:
+            raise HTTPException(404, "This customer no longer exists")
+        return {**found[0], "bookings": rows(con, "SELECT b.*, p.name staff FROM bookings b LEFT JOIN staff p ON p.id=b.staff_id WHERE b.customer_id=? ORDER BY b.start DESC", cid)}
+
+
+@app.put("/api/customers/{cid}")
+def edit_customer(cid: int, body: Customer):
+    with db.tx() as con:
+        con.execute("UPDATE customers SET name=?, note=?, remind=?, promo=? WHERE id=?", (body.name.strip(), body.note.strip(), int(body.remind), int(body.promo), cid))
+    return {"ok": True}
+
+
+@app.post("/api/customers/{cid}/send/{what}")
+def send_to_customer(cid: int, what: Literal["review", "comeback"]):
+    with db.tx() as con:
+        cfg = service.settings(con)
+        if not con.execute("SELECT 1 FROM customers WHERE id=?", (cid,)).fetchone():
+            raise HTTPException(404, "This customer no longer exists")
+        why = (service.ask_review if what == "review" else service.invite_back)(con, cfg, cid)
+        if why:
+            raise service.Refused(why)
+    return {"ok": True}
 
 
 @app.get("/api/overview")
@@ -491,6 +562,29 @@ class Service(BaseModel):
 HM = re.compile(r"([01]\d|2[0-3]):[0-5]\d")
 
 
+def check_hours(v):
+    for h in v:
+        if h is not None and (len(h) != 2 or not all(HM.fullmatch(x) for x in h) or h[0] >= h[1]):
+            raise ValueError("Closing time must be later than opening time")
+    return v
+
+
+class Staff(BaseModel):
+    id: int | None = None
+    name: str = Field(min_length=1, max_length=40)
+    name_ar: str = Field("", max_length=40)
+    services: list[int] = []
+    hours: list[list[str] | None] = Field(min_length=7, max_length=7)
+    _hours = field_validator("hours")(classmethod(lambda cls, v: check_hours(v)))
+
+
+class TimeOff(BaseModel):
+    staff_id: int | None = None
+    first: date
+    last: date
+    note: str = Field("", max_length=100)
+
+
 class Settings(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     address: str = Field("", max_length=200)
@@ -500,16 +594,22 @@ class Settings(BaseModel):
     reminder_hours: int = Field(ge=2, le=72)
     reminder_template: str = Field(pattern=r"^[a-z0-9_]{1,100}$")
     conversion_name: str = Field(min_length=1, max_length=100)
+    notice_hours: int = Field(ge=0, le=72)
+    review_on: bool
+    review_link: str = Field("", max_length=300, pattern=r"^(https://\S+)?$")
+    review_template: str = Field(pattern=r"^[a-z0-9_]{1,100}$")
+    comeback_on: bool
+    comeback_days: int = Field(ge=14, le=365)
+    comeback_template: str = Field(pattern=r"^[a-z0-9_]{1,100}$")
+    quick: list[str] = Field(max_length=20)
+    staff: list[Staff] = Field(max_length=50)
     hours: list[list[str] | None] = Field(min_length=7, max_length=7)
     services: list[Service]
 
     @field_validator("hours")
     @classmethod
     def valid_hours(cls, v):
-        for h in v:
-            if h is not None and (len(h) != 2 or not all(HM.fullmatch(x) for x in h) or h[0] >= h[1]):
-                raise ValueError("Closing time must be later than opening time")
-        return v
+        return check_hours(v)
 
 
 @app.get("/api/settings", dependencies=[Depends(owner)])
@@ -522,9 +622,12 @@ def get_settings():
 def put_settings(body: Settings):
     if body.assistant_on and not body.services:
         raise HTTPException(409, "Add at least one service before you turn the assistant on")
+    if body.review_on and not body.review_link:
+        raise HTTPException(409, "Add your Google review link first")
     with db.tx() as con:
         data = body.model_dump()
-        items = data.pop("services")
+        items, team = data.pop("services"), data.pop("staff")
+        data["quick"] = [q.strip()[:500] for q in data["quick"] if q.strip()]
         for k, v in data.items():
             con.execute("INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (k, json.dumps(v, ensure_ascii=False)))
         keep = [s["id"] for s in items if s["id"]]
@@ -535,7 +638,41 @@ def put_settings(body: Settings):
                 con.execute("UPDATE services SET name_en=?,name_ar=?,aliases=?,price=?,minutes=? WHERE id=?", (*vals, s["id"]))
             else:
                 con.execute("INSERT INTO services(name_en,name_ar,aliases,price,minutes) VALUES(?,?,?,?,?)", vals)
+        keep = [p["id"] for p in team if p["id"]]
+        con.execute(f"DELETE FROM staff WHERE id NOT IN ({','.join('?' * len(keep))})", keep)
+        for p in team:
+            vals = (p["name"].strip(), p["name_ar"].strip(), json.dumps(p["services"]), json.dumps(p["hours"]))
+            if p["id"]:
+                con.execute("UPDATE staff SET name=?,name_ar=?,services=?,hours=? WHERE id=?", (*vals, p["id"]))
+            else:
+                con.execute("INSERT INTO staff(name,name_ar,services,hours) VALUES(?,?,?,?)", vals)
         return service.settings(con)
+
+
+@app.get("/api/timeoff", dependencies=[Depends(owner)])
+def timeoff():
+    with db.tx() as con:
+        today = service.now(service.settings(con)).date().isoformat()
+        return rows(con, "SELECT t.*, p.name FROM timeoff t LEFT JOIN staff p ON p.id=t.staff_id WHERE t.last>=? ORDER BY t.first, t.id", today)
+
+
+@app.post("/api/timeoff", dependencies=[Depends(owner)])
+def add_timeoff(body: TimeOff):
+    """Appointments already booked on those days stay; the count tells the owner to look at them."""
+    if body.last < body.first:
+        raise HTTPException(409, "The last day can't be before the first")
+    with db.tx() as con:
+        con.execute("INSERT INTO timeoff(staff_id,first,last,note) VALUES(?,?,?,?)", (body.staff_id, body.first.isoformat(), body.last.isoformat(), body.note.strip()))
+        n = con.execute("SELECT count(*) FROM bookings WHERE status='confirmed' AND (? IS NULL OR staff_id=?) AND start>=? AND start<? AND end>?",
+                        (body.staff_id, body.staff_id, body.first.isoformat(), (body.last + timedelta(days=1)).isoformat(), service.stamp(service.now(service.settings(con))))).fetchone()[0]
+    return {"booked": n}
+
+
+@app.delete("/api/timeoff/{tid}", dependencies=[Depends(owner)])
+def drop_timeoff(tid: int):
+    with db.tx() as con:
+        con.execute("DELETE FROM timeoff WHERE id=?", (tid,))
+    return {"ok": True}
 
 
 @app.get("/api/connections", dependencies=[Depends(owner)])

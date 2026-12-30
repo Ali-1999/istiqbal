@@ -10,3 +10,9 @@ Calls made while building
 - Reminders use an approved template and respect "stop".
 - Ads: links on the client's own landing page pass the click id; ads must not point straight at a redirect.
 - Secrets live in `.env`, never in the dashboard.
+
+# Second round (2026-12-30)
+Added: staff with their own services and hours, days off and closed days, moving an appointment in chat, telling customers about changes,
+customer history, notes and no-shows, review requests, invitations to come back, saved replies.
+Calls: two hours before an appointment, changes go to a person (setting). Every visitor is asked for a review, not only happy ones.
+Invitations need consent and stop at 20 a day. Old databases upgrade on start.

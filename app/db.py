@@ -22,6 +22,12 @@ CREATE TABLE IF NOT EXISTS attempts(key TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS clicks(
   id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, source TEXT NOT NULL, campaign TEXT NOT NULL DEFAULT '',
   term TEXT NOT NULL DEFAULT '', gclid TEXT NOT NULL DEFAULT '', other_id TEXT NOT NULL DEFAULT '', at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS staff(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_ar TEXT NOT NULL DEFAULT '',
+  services TEXT NOT NULL DEFAULT '[]', hours TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS timeoff(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, staff_id INTEGER REFERENCES staff(id) ON DELETE CASCADE,
+  first TEXT NOT NULL, last TEXT NOT NULL, note TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS inbox(
   id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE, body TEXT NOT NULL,
   tries INTEGER NOT NULL DEFAULT 0, next_at INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0);
@@ -59,16 +65,27 @@ CREATE TABLE IF NOT EXISTS bookings(
   created TEXT NOT NULL DEFAULT '', made_by TEXT NOT NULL DEFAULT 'ai', reminded TEXT NOT NULL DEFAULT '',
   click_id INTEGER REFERENCES clicks(id) ON DELETE SET NULL);
 CREATE INDEX IF NOT EXISTS booking_time ON bookings(status, start);
-CREATE TRIGGER IF NOT EXISTS no_double_booking BEFORE INSERT ON bookings
-WHEN NEW.status='confirmed' AND
-  (SELECT count(*) FROM bookings b WHERE b.status='confirmed' AND b.start < NEW.end AND b.end > NEW.start)
-  >= (SELECT CAST(value AS INTEGER) FROM settings WHERE key='capacity')
+"""
+
+# Columns added after the first release: old databases get them on start.
+ADDED = [
+    ("bookings", "staff_id", "INTEGER REFERENCES staff(id) ON DELETE SET NULL"), ("bookings", "service_id", "INTEGER"),
+    ("bookings", "outcome", "TEXT NOT NULL DEFAULT ''"), ("bookings", "review", "TEXT NOT NULL DEFAULT ''"),
+    ("customers", "note", "TEXT NOT NULL DEFAULT ''"), ("customers", "promo", "INTEGER NOT NULL DEFAULT 0"), ("customers", "comeback", "TEXT NOT NULL DEFAULT ''"),
+]
+
+# One person can't be in two places; without named staff, the "appointments at the same time" number is the limit.
+RULE = """WHEN NEW.status='confirmed' AND CASE WHEN NEW.staff_id IS NOT NULL
+  THEN EXISTS(SELECT 1 FROM bookings b WHERE b.id<>coalesce(NEW.id,-1) AND b.status='confirmed' AND b.staff_id=NEW.staff_id AND b.start<NEW.end AND b.end>NEW.start)
+  ELSE (SELECT count(*) FROM bookings b WHERE b.id<>coalesce(NEW.id,-1) AND b.status='confirmed' AND b.start<NEW.end AND b.end>NEW.start)
+    >= max((SELECT CAST(value AS INTEGER) FROM settings WHERE key='capacity'), (SELECT count(*) FROM staff)) END
 BEGIN SELECT RAISE(ABORT, 'slot taken'); END;
-CREATE TRIGGER IF NOT EXISTS no_double_booking_edit BEFORE UPDATE OF start, end, status ON bookings
-WHEN NEW.status='confirmed' AND
-  (SELECT count(*) FROM bookings b WHERE b.id<>NEW.id AND b.status='confirmed' AND b.start < NEW.end AND b.end > NEW.start)
-  >= (SELECT CAST(value AS INTEGER) FROM settings WHERE key='capacity')
-BEGIN SELECT RAISE(ABORT, 'slot taken'); END;
+"""
+TRIGGERS = f"""
+DROP TRIGGER IF EXISTS no_double_booking;
+DROP TRIGGER IF EXISTS no_double_booking_edit;
+CREATE TRIGGER no_double_booking BEFORE INSERT ON bookings {RULE}
+CREATE TRIGGER no_double_booking_edit BEFORE UPDATE OF start, end, status ON bookings {RULE}
 """
 
 
@@ -94,4 +111,8 @@ def init():
     con = sqlite3.connect(path())
     con.execute("PRAGMA journal_mode=WAL")
     con.executescript(SCHEMA)
+    for table, column, kind in ADDED:
+        if column not in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+    con.executescript(TRIGGERS)
     con.close()

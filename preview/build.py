@@ -14,7 +14,7 @@ def engine():
     js = (ROOT / "preview/engine.js").read_text()
     svc = [dict(id=i + 1, name_en=a, name_ar=b, aliases=c, price=p, minutes=m) for i, (a, b, c, p, m) in enumerate(seed.SERVICES)]
     for name, value in {"TEMPLATES": service.T, "SEED": {"cfg": seed.SETTINGS, "services": svc, "talks": seed.TALKS}, "FILLER": sorted(brain.FILLER),
-                        "PATTERNS": brain.PATTERNS, "SMALL": brain.SMALL, "DAYS": brain.DAYS, "CLICKS": seed.CLICKS, "FROMAD": seed.FROM_AD}.items():
+                        "PATTERNS": brain.PATTERNS, "SMALL": brain.SMALL, "DAYS": brain.DAYS, "CLICKS": seed.CLICKS, "FROMAD": seed.FROM_AD, "STAFF": [[a, b, c, d] for a, b, c, d in seed.STAFF], "PAST": seed.PAST, "ANYONE": brain.ANYONE, "TALK": brain.TALK}.items():
         js = re.sub(r"/\*%s\*/(null|\[\]|\{\})" % name, lambda m: json.dumps(value, ensure_ascii=False), js)
     return js
 
