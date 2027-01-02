@@ -69,3 +69,4 @@ Roz `data/backups` mein copy banti hai, 14 din tak. Yeh usi server par hoti hai,
 
 ## Developers
 `pip install -r requirements-dev.txt`, `python -m pytest`, `python preview/build.py`, `python preview/parity.py` (Node chahiye).
+`tests/test_screens.py` asli browser mein chalta hai; Playwright aur Chromium na hon to khud skip ho jata hai.
